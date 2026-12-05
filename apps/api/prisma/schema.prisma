@@ -1,0 +1,221 @@
+// NEXUS VPN data model (per API_CONTRACT.md)
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  admin
+  support
+}
+
+enum Tier {
+  free
+  premium
+}
+
+enum CouponType {
+  percent
+  fixed
+}
+
+enum RedemptionStatus {
+  pending
+  confirmed
+}
+
+enum SubscriptionStatus {
+  active
+  trialing
+  past_due
+  canceled
+  incomplete
+  none
+}
+
+enum SubscriptionSource {
+  stripe
+  admin
+}
+
+enum DeviceKeyStatus {
+  active
+  revoked
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  subscriptions     Subscription[]
+  invoices          Invoice[]
+  deviceKeys        DeviceKey[]
+  resetTokens       PasswordResetToken[]
+  couponRedemptions CouponRedemption[]
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         AdminRole @default(admin)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Plan {
+  id                String  @id @default(cuid())
+  slug              String  @unique
+  name              String
+  tagline           String?
+  monthlyPriceCents Int     @default(0)
+  yearlyPriceCents  Int     @default(0)
+  twoYearPriceCents Int     @default(0)
+  features          Json    @default("[]")
+  highlighted       Boolean @default(false)
+  tier              Tier    @default(free)
+  active            Boolean @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  subscriptions Subscription[]
+}
+
+model Coupon {
+  id             String     @id @default(cuid())
+  code           String     @unique
+  type           CouponType
+  value          Int // percent: 1-100; fixed: cents
+  expiresAt      DateTime?
+  maxRedemptions Int?
+  planIds        Json       @default("[]") // string[]; empty = all plans
+  active         Boolean    @default(true)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  redemptions CouponRedemption[]
+}
+
+model CouponRedemption {
+  id                String           @id @default(cuid())
+  couponId          String
+  userId            String
+  status            RedemptionStatus @default(pending)
+  checkoutSessionId String?
+  createdAt         DateTime         @default(now())
+  confirmedAt       DateTime?
+
+  coupon Coupon @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Subscription {
+  id                   String             @id @default(cuid())
+  userId               String
+  planId               String
+  status               SubscriptionStatus @default(active)
+  source               SubscriptionSource @default(stripe)
+  period               String             @default("monthly") // monthly|yearly|two_year
+  currentPeriodStart   DateTime?
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean            @default(false)
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan Plan @relation(fields: [planId], references: [id])
+}
+
+model Invoice {
+  // Insert-only: no code path updates or deletes invoice rows after creation.
+  id              String   @id @default(cuid())
+  number          String   @unique
+  userId          String
+  subscriptionId  String?
+  amountCents     Int
+  currency        String   @default("usd")
+  status          String   @default("paid")
+  description     String   @default("")
+  periodStart     DateTime?
+  periodEnd       DateTime?
+  stripeInvoiceId String?
+  stripeSessionId String?
+  createdAt       DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ManualServer {
+  id          String  @id @default(cuid())
+  name        String
+  country     String
+  countryCode String  @default("")
+  city        String  @default("")
+  tier        Tier    @default(free)
+  ovpnConfig  String  @default("")
+  enabled     Boolean @default(true)
+  speedMbps   Float?
+  loadPercent Int?
+  sessions    Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  adminId    String?
+  adminEmail String
+  action     String
+  entity     String
+  entityId   String?
+  details    Json?
+  createdAt  DateTime @default(now())
+}
+
+model DeviceKey {
+  id          String          @id @default(cuid())
+  userId      String
+  label       String
+  secretHash  String // sha256 of the secret; the secret itself is never stored
+  fingerprint String // short human-visible fingerprint derived from the secret
+  status      DeviceKeyStatus @default(active)
+  createdAt   DateTime        @default(now())
+  lastUsedAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String // sha256 of the raw token; raw token only ever leaves via email
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model WebhookEvent {
+  id          String   @id @default(cuid())
+  eventId     String   @unique // Stripe event id — idempotency key
+  type        String
+  processedAt DateTime @default(now())
+}
