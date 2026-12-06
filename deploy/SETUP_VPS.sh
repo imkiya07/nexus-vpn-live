@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # =============================================================================
-# NEXUS VPN — one-shot VPS bootstrap
+# Biku VPN — one-shot VPS bootstrap
 #
-# Run as root on a fresh Ubuntu/Debian VPS with the NEXUS source unpacked at
+# Run as root on a fresh Ubuntu/Debian VPS with the Biku source unpacked at
 # /tmp/nexus-vpn. Installs everything, builds both apps, starts them under
 # PM2 behind Nginx, and prints the site URL when done.
 #
@@ -34,7 +34,7 @@ exec > >(tee -a "$LOG_FILE") 2>&1
 log()  { echo "[nexus-setup] $*"; }
 fail() { echo "[nexus-setup] ERROR: $*" >&2; exit 1; }
 
-log "=== NEXUS VPN VPS setup starting ($(date -Is)) ==="
+log "=== Biku VPN VPS setup starting ($(date -Is)) ==="
 
 # ---- preconditions -----------------------------------------------------------
 [ "$(id -u)" -eq 0 ] || fail "This script must be run as root."
@@ -141,7 +141,7 @@ STRIPE_WEBHOOK_SECRET=
 STRIPE_PUBLISHABLE_KEY=
 MAILGUN_API_KEY=
 MAILGUN_DOMAIN=
-MAILGUN_FROM=NEXUS VPN <no-reply@nexusvpn.com>
+MAILGUN_FROM=Biku VPN <no-reply@nexusvpn.com>
 EOF
 chmod 600 "$APP_DIR/apps/api/.env"
 
@@ -283,7 +283,7 @@ curl -fsS -o /dev/null "http://${SERVER_IP}/" \
 cat <<EOF
 
 =============================================================
-  NEXUS VPN is live:  ${SITE_ORIGIN}
+  Biku VPN is live:  ${SITE_ORIGIN}
   Admin first-run setup:  ${SITE_ORIGIN}/admin/setup
       (open it once to create the owner admin account —
        setup closes permanently after the first admin exists)
@@ -293,6 +293,6 @@ cat <<EOF
   Logs:   pm2 logs     |     setup log: ${LOG_FILE}
   Payments: NOT configured yet (Stripe keys unset — by design).
 =============================================================
-NEXUS SETUP DONE
+BIKU SETUP DONE
 EOF
-log "=== NEXUS VPN VPS setup finished ($(date -Is)) ==="
+log "=== Biku VPN VPS setup finished ($(date -Is)) ==="

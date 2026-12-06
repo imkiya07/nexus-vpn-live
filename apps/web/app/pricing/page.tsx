@@ -33,7 +33,7 @@ export default function PricingPage() {
             Choose your protection
           </h1>
           <p className="mt-2 text-[18px] text-muted">
-            Start free or unlock the full NEXUS experience.
+            Start free or unlock the full Biku experience.
           </p>
           {paymentsConfigured === false && (
             <div className="mx-auto mt-6 max-w-xl">

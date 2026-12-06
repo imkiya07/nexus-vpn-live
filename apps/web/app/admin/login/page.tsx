@@ -47,7 +47,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <AuthShell title="Admin log in" sub="NEXUS VPN Admin Control Center.">
+    <AuthShell title="Admin log in" sub="Biku VPN Admin Control Center.">
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         {error && <ErrorBox message={error} />}
         <div>

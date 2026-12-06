@@ -92,7 +92,7 @@ export default function PortalDevicesPage() {
       <div>
         <h1 className="text-[26px] font-bold">My devices</h1>
         <p className="mt-1 text-muted">
-          Device keys connect your devices to NEXUS VPN. A key&apos;s secret is
+          Device keys connect your devices to Biku VPN. A key&apos;s secret is
           shown only once — copy it when it appears.
         </p>
       </div>

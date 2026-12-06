@@ -36,7 +36,7 @@ async function main() {
   console.log('Seeded coupons: NEXUS60, WELCOME15');
 
   const settings: Record<string, any> = {
-    brandName: seed.brand?.name || 'NEXUS VPN',
+    brandName: seed.brand?.name || 'Biku VPN',
     // The design has no support email; this is an editable default setting.
     supportEmail: 'support@nexusvpn.com',
     metrics: mc.metrics || [],

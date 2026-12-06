@@ -1,6 +1,6 @@
-# NEXUS VPN — Complete Design Spec (extracted from Figma)
+# Biku VPN — Complete Design Spec (extracted from Figma)
 
-- **Source:** Figma file `XO8sMcKO5HENwvrWkK5chQ`, brand "◈ NEXUS VPN"
+- **Source:** Figma file `XO8sMcKO5HENwvrWkK5chQ`, brand "◈ Biku VPN"
 - **Extraction method:** Figma MCP CLI — `get_metadata` (all pages + full frame trees), `get_design_context` (Website Desktop 4:2, Customer Desktop 4:149, Admin content 4:344, Admin Mobile 4:469, Admin sidebar 4:312), `get_variable_defs` (all canvases)
 - **Extracted:** 2026-12-03
 - **Scope of the file:** 3 pages/canvases, 9 top-level frames (Desktop + Tablet + Mobile for each of Website, Customer Portal, Admin). There are **no** other pages, no separate login/signup/checkout screens, no FAQ screen, and no Privacy/Terms body copy in the file (see "Not in the design" at the end).
@@ -21,7 +21,7 @@ Owner-flagged nodes `4:148` and `4:300` are the Customer Portal and Admin canvas
 
 ## 2. Brand
 
-- **Wordmark:** `◈ NEXUS` + `VPN` — rendered as two text runs: "◈ NEXUS" in white, "VPN" in cyan `#45c8f5` (desktop nav: 22px / 11px). Footer lockup: "◈ NEXUS VPN" (single run, 18px bold white).
+- **Wordmark:** `◈ Biku` + `VPN` — rendered as two text runs: "◈ Biku" in white, "VPN" in cyan `#45c8f5` (desktop nav: 22px / 11px). Footer lockup: "◈ Biku VPN" (single run, 18px bold white).
 - **Brand tagline (footer):** "Privacy for a world without borders."
 - **Hero headline:** "Your privacy. Without borders."
 - **Voice:** short, confident, privacy-first. Badges are ALL-CAPS with `·` separators.
@@ -74,15 +74,15 @@ Owner-flagged nodes `4:148` and `4:300` are the Customer Portal and Admin canvas
 ## 5. Global elements
 
 ### Marketing nav (desktop, 4:3)
-- Left: wordmark "◈ NEXUS" + "VPN"
+- Left: wordmark "◈ Biku" + "VPN"
 - Links: **Features · Network · Pricing · Support**
 - Right: "Log in" (text link) + primary button **"Get protected"**
 
 ### Footer (desktop, 4:111) — single row, this is the entire footer in the design
-- "◈ NEXUS VPN"
+- "◈ Biku VPN"
 - "Privacy for a world without borders."
 - "Product · Pricing · Privacy · Support"
-- "© 2026 NEXUS VPN"
+- "© 2026 Biku VPN"
 
 > There is no multi-column footer, no social icons, and no Privacy/Terms page copy in the file — "Privacy" appears only as this footer link word.
 
@@ -129,7 +129,7 @@ As §5. Button: "Get protected".
 
 ### 6.5 Pricing section (4:70)
 - Heading: "Choose your protection"
-- Sub: "Start free or unlock the full NEXUS experience."
+- Sub: "Start free or unlock the full Biku experience."
 - 3 cards, each 300px wide. **All three cards list the identical feature set** in the design:
   "✓ Encrypted connections" · "✓ Global server access" · "✓ 24/7 support"
 
@@ -157,7 +157,7 @@ As §5.
 ## 7. Screen 2 — Website · Mobile (`4:116`, 390×768)
 
 Condensed hero-only variant:
-- Mobile nav: "◈ NEXUS" + hamburger "☰"
+- Mobile nav: "◈ Biku" + hamburger "☰"
 - Badge: **"30-DAY MONEY-BACK GUARANTEE"** (note: wording differs from desktop badge)
 - H1: "Your privacy. Without borders."
 - Sub: "One tap to a safer, faster, more open internet." (shortened — no second sentence)
@@ -168,7 +168,7 @@ Condensed hero-only variant:
 
 ## 8. Screen 3 — Website · Tablet (`4:579`, 768×1195)
 
-- Nav: "◈ NEXUS VPN" (single run), links Features/Network/Pricing/Support, button "Get protected"
+- Nav: "◈ Biku VPN" (single run), links Features/Network/Pricing/Support, button "Get protected"
 - Hero: same badge "NEXT-GEN PRIVACY · 30-DAY GUARANTEE", same H1 and full subtitle, same 2 CTAs; proof cards without labels: 90+ / "60 countries", 10 Gbps / "High-speed servers", AES-256 / "Audited security" (no "Trusted by" line)
 - Features 2×2 grid with **shortened copy**: "Bank-grade encryption" / "Private on every network." · "No-logs promise" / "Your activity stays yours." · "Built for speed" / "Optimized routes." · "Always-on safety" / "Leak protection." (no icons/glyphs on tablet)
 - Pricing: compact cards (price-first, no plan-name heading row): Free "$0" / "Forever" / "✓ Encrypted connection" / button "Choose free" · Premium "$3.49" / "/ month · billed yearly" / "✓ Full speed and all locations" / "Get Premium" · 2-Year "$2.49" / "/ month · billed every 2 years" / "✓ Best long-term value" / "Choose plan"
@@ -180,7 +180,7 @@ Condensed hero-only variant:
 ## 9. Screen 4 — Customer Dashboard · Desktop (`4:148` / `4:149`, 1440×1053) — customer portal
 
 ### 9.1 Topbar (4:150)
-"◈ NEXUS" · "CUSTOMER PORTAL" (cyan, 10px bold) · "Help center" · user chip "Alex Morgan · Premium"
+"◈ Biku" · "CUSTOMER PORTAL" (cyan, 10px bold) · "Help center" · user chip "Alex Morgan · Premium"
 
 ### 9.2 Sidebar (4:156, 236px, bg `#0d2038`)
 - Group **WORKSPACE**: ● Overview (selected, bg `#153d70`) · ◦ VPN servers · ◦ My devices · ◦ Downloads
@@ -213,7 +213,7 @@ Condensed hero-only variant:
 | Invoice #NX-2026-1182 | Nov 01, 2026 | "Download PDF →" (link, no pill) |
 
 ## 10. Screen 5 — Customer Dashboard · Mobile (`4:264`, 390×784)
-- Header "◈ NEXUS" + "☰"; "Good evening, Alex"; pill "PREMIUM ACTIVE"
+- Header "◈ Biku" + "☰"; "Good evening, Alex"; pill "PREMIUM ACTIVE"
 - Connection card: "Secure connection" + "CONNECTED", "🇺🇸 United States · New York", "WireGuard · 18 ms" (no server code), buttons "Disconnect", "Change location" (stacked)
 - Metrics: DATA / "284 GB" / "This month" · DEVICES / "4 / 10" / "Active"
 - "Quick locations" list: US 18 ms · UK 82 ms · Singapore 164 ms
@@ -221,7 +221,7 @@ Condensed hero-only variant:
 - No sidebar, bandwidth chart, or activity table on mobile.
 
 ## 11. Screen 6 — Customer Dashboard · Tablet (`4:515`, 768×686)
-- Header: "◈ NEXUS" · "CUSTOMER PORTAL" · "Alex Morgan · Premium"
+- Header: "◈ Biku" · "CUSTOMER PORTAL" · "Alex Morgan · Premium"
 - Welcome: "Good evening, Alex" / "Your account is protected." (shortened) + "PREMIUM ACTIVE"
 - Metrics (3, no SECURITY card): PLAN Premium / Renews Jan 14, 2027 · DATA PROTECTED 284.6 GB / This billing period · DEVICES 4 of 10 / 6 slots available
 - Connection panel: same as desktop ("WireGuard · US-NY-042 · 18 ms latency", Disconnect / Change location); Bandwidth panel without chart (284.6 GB, ↑182.4 / ↓102.2 GB)
@@ -233,7 +233,7 @@ Condensed hero-only variant:
 ## 12. Screen 7 — Admin Dashboard · Desktop (`4:300` / `4:301`, 1440×1220) — admin console
 
 ### 12.1 Topbar (4:302)
-"◈ NEXUS" · pill "ADMIN CONSOLE" · "Platform operations" · search placeholder "Search users, invoices, servers…" · status pill "SYSTEM HEALTHY" · user "Jordan Lee · Super admin"
+"◈ Biku" · pill "ADMIN CONSOLE" · "Platform operations" · search placeholder "Search users, invoices, servers…" · status pill "SYSTEM HEALTHY" · user "Jordan Lee · Super admin"
 
 ### 12.2 Sidebar (4:312, 236px)
 - **OVERVIEW:** ● Dashboard (selected) · ◦ Analytics & reports
@@ -291,7 +291,7 @@ Footer link row: "Edit prices · Schedule changes · Version history →"
 > Note: the admin design is a **single dashboard screen** — the sidebar sections (Users, Subscriptions, Servers, Settings, etc.) have no separate designed screens in the file; all admin functionality shown lives on this one overview screen (plus its tablet/mobile condensations).
 
 ## 13. Screen 8 — Admin Dashboard · Mobile (`4:469`, 390×876)
-- Header: "◈ NEXUS" + pill "ADMIN" (bg `#352a72`, text `#b8adff`)
+- Header: "◈ Biku" + pill "ADMIN" (bg `#352a72`, text `#b8adff`)
 - "Platform overview" / "Dec 03, 2026 · Live data"
 - KPI cards (abbreviated): MRR "$284.9k" +12.8% · USERS "42.9k" +14.2% · SUBSCRIBERS "18.6k" +8.4% · PAYMENT SUCCESS "98.7%" +0.6%
 - "Plans & pricing": Premium · Monthly $9.99 · Premium · Yearly $41.88 · button "Manage pricing" (no 2-Year row)
@@ -300,7 +300,7 @@ Footer link row: "Edit prices · Schedule changes · Version history →"
 - No sidebar, transactions, or audit log on mobile.
 
 ## 14. Screen 9 — Admin Dashboard · Tablet (`4:654`, 768×1020)
-- Topbar: "◈ NEXUS" · pill "ADMIN CONSOLE" · "Platform overview" · "Jordan Lee · Super admin" (no search, no SYSTEM HEALTHY pill)
+- Topbar: "◈ Biku" · pill "ADMIN CONSOLE" · "Platform overview" · "Jordan Lee · Super admin" (no search, no SYSTEM HEALTHY pill)
 - KPI cards: same 4 as desktop, full values ($284,920 / 18,642 / 42,891 / 98.7%), deltas shortened to "+12.8%" etc. (no "vs last month")
 - Revenue performance (6 bars) + Plan distribution (FREE 32% / PREMIUM 54% / 2-YEAR 14%, "Churn · 2.1%")
 - Plans & pricing: "New plan" button; rows "Premium monthly $9.99", "Premium yearly $41.88", "Premium 2-year $59.76" (lowercase styling in names)

@@ -6,7 +6,7 @@ import { createApp, seedBase, truncate } from './helpers';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { WebhookProcessingService } from '../src/webhooks/webhook-processing.service';
 
-describe('NEXUS API', () => {
+describe('Biku API', () => {
   let app: INestApplication; let prisma: PrismaService; let premium: any; let free: any;
 
   beforeAll(async () => { ({ app, prisma } = await createApp()); });

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ensures a local PostgreSQL server is running for NEXUS VPN dev/test.
+# Ensures a local PostgreSQL server is running for Biku VPN dev/test.
 #
 # Why this exists: this VM has no system Postgres and the workspace mount
 # blocks chown/chmod for other users, so we use the embedded-postgres

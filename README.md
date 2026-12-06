@@ -1,4 +1,4 @@
-# NEXUS VPN — Phase 1
+# Biku VPN — Phase 1
 
 A complete VPN business system built to the owner's Figma design (`DESIGN_SPEC.md`):
 marketing website + customer portal + admin console, with real accounts, plans,

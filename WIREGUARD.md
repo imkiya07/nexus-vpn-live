@@ -1,7 +1,7 @@
-# NEXUS VPN — WireGuard
+# Biku VPN — WireGuard
 
 WireGuard is the modern, fast VPN protocol (the class of protocol NordVPN
-markets as "NordLynx"). NEXUS supports it end to end — API, web portal,
+markets as "NordLynx"). Biku supports it end to end — API, web portal,
 admin panel and the mobile app — alongside the existing OpenVPN support.
 
 > **Honest status:** every server in the live list today comes from the
@@ -42,7 +42,7 @@ admin panel and the mobile app — alongside the existing OpenVPN support.
   until the server's `wg0` knows the peer's public key. Syncing that is
   a deliberate admin step (below) — the API never reaches into servers.
 
-## Turn a rented VPS into a NEXUS WireGuard server (~10 minutes)
+## Turn a rented VPS into a Biku WireGuard server (~10 minutes)
 
 1. **Rent a VPS** (Ubuntu 22.04 or 24.04) in the country you want to
    offer. Any cheap KVM VPS with a public IPv4 works.
@@ -56,7 +56,7 @@ admin panel and the mobile app — alongside the existing OpenVPN support.
    forwarding + NAT, starts `wg-quick@wg0` on UDP 51820, and **prints
    the exact values for the admin panel**. It is idempotent — re-running
    keeps the server keys and existing peers.
-3. **Register the server** in the NEXUS admin panel:
+3. **Register the server** in the Biku admin panel:
    Admin → Servers → Add manual server, Protocol = **WireGuard**, and
    paste the printed endpoint host, port, server public key and address
    range. Set name/country/city/tier as usual and save.

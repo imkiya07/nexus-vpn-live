@@ -1,4 +1,4 @@
-# NEXUS VPN — API Contract (fixed for Phase 1)
+# Biku VPN — API Contract (fixed for Phase 1)
 
 Base URL (dev): API on http://localhost:4000, prefix `/api`. Web on http://localhost:3000.
 All money is integer **cents** (USD). All JSON. Auth = `Authorization: Bearer <JWT>`.

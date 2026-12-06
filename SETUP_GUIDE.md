@@ -1,4 +1,4 @@
-# NEXUS VPN — Go-Live Setup Guide
+# Biku VPN — Go-Live Setup Guide
 
 Phase 1 is built and tested locally. Nothing is deployed yet. Going live
 needs the items below — most are accounts/keys only the owner can create.

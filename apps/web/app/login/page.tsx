@@ -33,7 +33,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthShell title="Log in" sub="Welcome back to NEXUS VPN.">
+    <AuthShell title="Log in" sub="Welcome back to Biku VPN.">
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         {error && <ErrorBox message={error} />}
         <div>

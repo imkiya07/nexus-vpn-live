@@ -11,6 +11,6 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   const port = Number(process.env.PORT || 4000);
   await app.listen(port);
-  console.log(`NEXUS VPN API listening on http://localhost:${port}/api`);
+  console.log(`Biku VPN API listening on http://localhost:${port}/api`);
 }
 bootstrap();

@@ -43,7 +43,7 @@ export class AuthService {
         data: { userId: user.id, tokenHash: crypto.createHash('sha256').update(raw).digest('hex'), expiresAt: new Date(Date.now() + 3600_000) },
       });
       const origin = process.env.WEB_ORIGIN || 'http://localhost:3000';
-      await this.mailer.send(user.email, 'Reset your NEXUS VPN password', `Reset your password: ${origin}/reset-password?token=${raw}\nThis link expires in 1 hour.`);
+      await this.mailer.send(user.email, 'Reset your Biku VPN password', `Reset your password: ${origin}/reset-password?token=${raw}\nThis link expires in 1 hour.`);
     }
     return { ok: true };
   }

@@ -36,7 +36,7 @@ export class BillingController {
           currency: 'usd',
           unit_amount: p.totalCents,
           recurring: this.stripeSvc.intervalFor(d.period),
-          product_data: { name: `NEXUS VPN — ${p.plan.name} (${d.period})` },
+          product_data: { name: `Biku VPN — ${p.plan.name} (${d.period})` },
         },
       }],
       success_url: `${origin}/portal?checkout=success`,
@@ -69,7 +69,7 @@ export class BillingController {
       const stripeSub = await stripe.subscriptions.retrieve(sub.stripeSubscriptionId);
       const priced = await this.pricing.price({ planId: d.planId, period: d.period });
       await stripe.subscriptions.update(sub.stripeSubscriptionId, {
-        items: [{ id: stripeSub.items.data[0].id, price_data: { currency: 'usd', unit_amount: (priced as any).totalCents, recurring: this.stripeSvc.intervalFor(d.period), product_data: { name: `NEXUS VPN — ${plan.name} (${d.period})` } } as any }],
+        items: [{ id: stripeSub.items.data[0].id, price_data: { currency: 'usd', unit_amount: (priced as any).totalCents, recurring: this.stripeSvc.intervalFor(d.period), product_data: { name: `Biku VPN — ${plan.name} (${d.period})` } } as any }],
         proration_behavior: 'create_prorations',
       } as any);
       await this.prisma.subscription.update({ where: { id: sub.id }, data: { planId: plan.id, period: d.period } });

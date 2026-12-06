@@ -11,7 +11,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "NEXUS VPN — Your privacy. Without borders.",
+  title: "Biku VPN — Your privacy. Without borders.",
   description:
     "One tap to a safer, faster, more open internet. Protect every device with next-generation VPN security.",
 };

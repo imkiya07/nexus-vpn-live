@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # =============================================================================
-# NEXUS VPN — turn a fresh Ubuntu 22.04/24.04 VPS into a NEXUS WireGuard server
+# Biku VPN — turn a fresh Ubuntu 22.04/24.04 VPS into a Biku WireGuard server
 #
 # Run as root on the VPS:
 #   bash WIREGUARD_SERVER_SETUP.sh [address-range] [listen-port]
 # Defaults: 10.8.0.0/24 and UDP 51820. Pick a DIFFERENT address range for
 # every server (e.g. 10.9.0.0/24, 10.10.0.0/24, ...) — ranges must not
 # overlap between servers, and the same range must be entered in the
-# NEXUS admin panel for this server.
+# Biku admin panel for this server.
 #
 # What it does:
 #   - installs wireguard + qrencode
@@ -17,7 +17,7 @@
 #     of the range, e.g. 10.8.0.1) and enables wg-quick@wg0
 #   - enables IPv4 forwarding + NAT (masquerade) persistently
 #   - opens the UDP listen port in ufw (when ufw is active)
-#   - prints the exact values to paste into the NEXUS admin panel
+#   - prints the exact values to paste into the Biku admin panel
 #
 # Idempotent: safe to re-run. Existing peers in wg0.conf are preserved
 # (the [Interface] section is rewritten; [Peer] sections are kept).
@@ -127,7 +127,7 @@ fi
 log "WireGuard is up: wg0 listening on UDP ${LISTEN_PORT}, tunnel gateway ${SERVER_IP}"
 echo ""
 echo "======================================================================"
-echo "  Paste these values into the NEXUS admin panel"
+echo "  Paste these values into the Biku admin panel"
 echo "  (Admin -> Servers -> Add manual server, Protocol = WireGuard):"
 echo "======================================================================"
 echo "  Endpoint host:    ${ENDPOINT_HOST}"

@@ -79,7 +79,7 @@ export class WebhookProcessingService {
       data: {
         number: await this.nextInvoiceNumber(), userId, subscriptionId: sub.id,
         amountCents: session.amount_total ?? 0, currency: session.currency || 'usd', status: 'paid',
-        description: `NEXUS VPN — ${plan.name} (${period || 'monthly'})`, periodStart: now, periodEnd,
+        description: `Biku VPN — ${plan.name} (${period || 'monthly'})`, periodStart: now, periodEnd,
         stripeSessionId: session.id,
       },
     });
@@ -97,7 +97,7 @@ export class WebhookProcessingService {
       data: {
         number: await this.nextInvoiceNumber(), userId: sub.userId, subscriptionId: sub.id,
         amountCents: inv.amount_paid ?? 0, currency: inv.currency || 'usd', status: 'paid',
-        description: `NEXUS VPN — ${sub.plan.name} (${sub.period}) renewal`, periodStart, periodEnd,
+        description: `Biku VPN — ${sub.plan.name} (${sub.period}) renewal`, periodStart, periodEnd,
         stripeInvoiceId: inv.id,
       },
     });

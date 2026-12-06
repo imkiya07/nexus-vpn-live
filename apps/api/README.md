@@ -1,4 +1,4 @@
-# @nexus/api — NEXUS VPN backend (NestJS + Prisma + PostgreSQL)
+# @nexus/api — Biku VPN backend (NestJS + Prisma + PostgreSQL)
 
 Implements `../../API_CONTRACT.md` exactly. Base URL dev: `http://localhost:4000/api`.
 

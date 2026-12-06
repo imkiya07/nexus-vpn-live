@@ -1,4 +1,4 @@
-// NEXUS VPN data model (per API_CONTRACT.md)
+// Biku VPN data model (per API_CONTRACT.md)
 generator client {
   provider = "prisma-client-js"
 }

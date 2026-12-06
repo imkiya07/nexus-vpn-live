@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # =============================================================================
-# NEXUS VPN — apply the NEXUS peer list to this WireGuard server
+# Biku VPN — apply the Biku peer list to this WireGuard server
 #
 # Usage (as root, on the WireGuard server):
 #   bash wg-apply-peers.sh <peers-file>
 #
-# The peers file is the export from the NEXUS admin panel
+# The peers file is the export from the Biku admin panel
 # (Admin -> Servers -> Peers, or GET /api/admin/servers/:id/peers?format=text):
 # one peer per line —
 #

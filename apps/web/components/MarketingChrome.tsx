@@ -17,7 +17,7 @@ export function MarketingNav() {
   const [open, setOpen] = useState(false);
   return (
     <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-4">
-      <Link href="/" aria-label="NEXUS VPN home">
+      <Link href="/" aria-label="Biku VPN home">
         <Wordmark />
       </Link>
       <nav className="hidden items-center gap-6 md:flex">
@@ -78,7 +78,7 @@ export function MarketingFooter({ brandName }: { brandName?: string }) {
   return (
     <footer className="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-3 px-6 py-8 text-muted sm:flex-row sm:items-center">
       <span className="text-[18px] font-bold text-ink">
-        ◈ {brandName ?? "NEXUS VPN"}
+        ◈ {brandName ?? "Biku VPN"}
       </span>
       <span>Privacy for a world without borders.</span>
       <nav className="flex gap-2">
@@ -92,7 +92,7 @@ export function MarketingFooter({ brandName }: { brandName?: string }) {
         <span>·</span>
         <Link href="/#support" className="hover:text-ink">Support</Link>
       </nav>
-      <span>© 2026 {brandName ?? "NEXUS VPN"}</span>
+      <span>© 2026 {brandName ?? "Biku VPN"}</span>
     </footer>
   );
 }

@@ -15,7 +15,7 @@ export class PublicController {
     const s: Record<string, any> = {};
     for (const r of rows) s[r.key] = r.value;
     return {
-      brandName: s.brandName ?? 'NEXUS VPN',
+      brandName: s.brandName ?? 'Biku VPN',
       supportEmail: s.supportEmail ?? 'support@nexusvpn.com',
       paymentsConfigured: this.stripeSvc.configured,
       metrics: s.metrics ?? [],

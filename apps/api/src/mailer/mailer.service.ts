@@ -16,7 +16,7 @@ export class MailerService {
       return false;
     }
     const domain = process.env.MAILGUN_DOMAIN;
-    const from = process.env.MAILGUN_FROM || `NEXUS VPN <no-reply@${domain}>`;
+    const from = process.env.MAILGUN_FROM || `Biku VPN <no-reply@${domain}>`;
     const body = new URLSearchParams({ from, to, subject, text });
     const res = await fetch(`https://api.mailgun.net/v3/${domain}/messages`, {
       method: 'POST',

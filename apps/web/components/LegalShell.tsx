@@ -11,14 +11,14 @@ export function LegalShell({
   title: string;
   children: (ctx: { brand: string; email: string | null }) => ReactNode;
 }) {
-  const [brand, setBrand] = useState("NEXUS VPN");
+  const [brand, setBrand] = useState("Biku VPN");
   const [email, setEmail] = useState<string | null>(null);
 
   useEffect(() => {
     api
       .getSite()
       .then((s) => {
-        setBrand(s.brandName || "NEXUS VPN");
+        setBrand(s.brandName || "Biku VPN");
         setEmail(s.supportEmail || null);
       })
       .catch(() => undefined);

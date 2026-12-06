@@ -202,7 +202,7 @@ export default function HomePage() {
         <section id="pricing" className="py-6">
           <h2 className="text-[26px] font-bold">Choose your protection</h2>
           <p className="mt-1 text-muted">
-            Start free or unlock the full NEXUS experience.
+            Start free or unlock the full Biku experience.
           </p>
           <div className="mt-6">
             {plans.length > 0 ? (
@@ -239,7 +239,7 @@ export default function HomePage() {
         <section id="support" className="rounded-[14px] bg-card p-6 md:p-8">
           <h2 className="text-[26px] font-bold">Support</h2>
           <p className="mt-1 text-muted">
-            Real help from the NEXUS team, 24/7.
+            Real help from the Biku team, 24/7.
           </p>
           <div className="mt-5 grid gap-[18px] md:grid-cols-3">
             <div>
