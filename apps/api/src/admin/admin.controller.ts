@@ -1,10 +1,12 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards, ForbiddenException, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, Res, UseGuards, ForbiddenException, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Response } from 'express';
 import * as bcrypt from 'bcryptjs';
 import { AdminGuard, AdminWriteGuard } from '../common/guards';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from '../auth/auth.service';
 import { StripeService } from '../stripe-svc/stripe.service';
 import { VpnService } from '../vpn/vpn.service';
+import { WireGuardService } from '../wireguard/wireguard.service';
 import { LoginDto, SignupDto, GrantPremiumDto } from '../common/dto';
 
 // Auth routes are unguarded (setup/login/state); everything else sits behind
@@ -37,7 +39,7 @@ export class AdminAuthController {
 @Controller('admin')
 @UseGuards(AdminGuard, AdminWriteGuard)
 export class AdminController {
-  constructor(private prisma: PrismaService, private stripeSvc: StripeService, private vpn: VpnService) {}
+  constructor(private prisma: PrismaService, private stripeSvc: StripeService, private vpn: VpnService, private wireguard: WireGuardService) {}
 
   private audit(req: any, action: string, entity: string, entityId?: string, details?: any) {
     return this.prisma.auditLog.create({ data: { adminId: req.admin.id, adminEmail: req.admin.email, action, entity, entityId, details: details ?? undefined } });
@@ -167,15 +169,15 @@ export class AdminController {
 
   @Post('servers')
   async createServer(@Req() req: any, @Body() b: any) {
-    const s = await this.prisma.manualServer.create({ data: { name: b.name, country: b.country, countryCode: b.countryCode || '', city: b.city || '', tier: b.tier || 'free', ovpnConfig: b.ovpnConfig || '', enabled: b.enabled !== false, speedMbps: b.speedMbps, loadPercent: b.loadPercent, sessions: b.sessions } });
-    await this.audit(req, 'server.create', 'ManualServer', s.id, { name: s.name });
+    const s = await this.prisma.manualServer.create({ data: { name: b.name, country: b.country, countryCode: b.countryCode || '', city: b.city || '', tier: b.tier || 'free', ovpnConfig: b.ovpnConfig || '', enabled: b.enabled !== false, speedMbps: b.speedMbps, loadPercent: b.loadPercent, sessions: b.sessions, protocol: b.protocol || 'OPENVPN', endpointHost: b.endpointHost || '', endpointPort: b.endpointPort ?? 51820, serverPublicKey: b.serverPublicKey || '', dnsServers: b.dnsServers || '1.1.1.1', mtu: b.mtu ?? 1420, addressRange: b.addressRange || '10.8.0.0/24' } });
+    await this.audit(req, 'server.create', 'ManualServer', s.id, { name: s.name, protocol: s.protocol });
     return s;
   }
 
   @Put('servers/:id')
   async updateServer(@Req() req: any, @Param('id') id: string, @Body() b: any) {
-    const s = await this.prisma.manualServer.update({ where: { id }, data: { name: b.name, country: b.country, countryCode: b.countryCode, city: b.city, tier: b.tier, ovpnConfig: b.ovpnConfig, enabled: b.enabled, speedMbps: b.speedMbps, loadPercent: b.loadPercent, sessions: b.sessions } });
-    await this.audit(req, 'server.update', 'ManualServer', id);
+    const s = await this.prisma.manualServer.update({ where: { id }, data: { name: b.name, country: b.country, countryCode: b.countryCode, city: b.city, tier: b.tier, ovpnConfig: b.ovpnConfig, enabled: b.enabled, speedMbps: b.speedMbps, loadPercent: b.loadPercent, sessions: b.sessions, protocol: b.protocol, endpointHost: b.endpointHost, endpointPort: b.endpointPort, serverPublicKey: b.serverPublicKey, dnsServers: b.dnsServers, mtu: b.mtu, addressRange: b.addressRange } });
+    await this.audit(req, 'server.update', 'ManualServer', id, { protocol: s.protocol });
     return s;
   }
 
@@ -184,6 +186,25 @@ export class AdminController {
     await this.prisma.manualServer.delete({ where: { id } });
     await this.audit(req, 'server.delete', 'ManualServer', id);
     return { ok: true };
+  }
+
+  /**
+   * WireGuard peer export for one server: the admin applies this list on
+   * the server itself with deploy/wg-apply-peers.sh. Default JSON;
+   * ?format=text returns one "<clientPublicKey> <tunnelIp>" line per peer
+   * as text/plain, ready to save as the script's input file.
+   * Never includes private keys.
+   */
+  @Get('servers/:id/peers')
+  async serverPeers(@Param('id') id: string, @Query('format') format = 'json', @Res() res: Response) {
+    const server = await this.prisma.manualServer.findUnique({ where: { id } });
+    if (!server) return res.status(404).json({ code: 'NOT_FOUND', message: 'Server not found' });
+    const peers = await this.wireguard.peersForServer(id);
+    if (format === 'text') {
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      return res.send(peers.map((p) => `${p.clientPublicKey} ${p.tunnelIp}`).join('\n') + (peers.length ? '\n' : ''));
+    }
+    return res.json({ server: { id: server.id, name: server.name, protocol: server.protocol }, peers });
   }
 
   // ---- Settings (booleans only for integration state — never secret values) ----

@@ -137,23 +137,44 @@ export const api = {
     );
     return res.blob();
   },
+  downloadWireGuardConfig: async (
+    serverId: string,
+    deviceKeyId: string,
+  ): Promise<Blob> => {
+    const res = await request<Response>(
+      `/portal/servers/${serverId}/wireguard-config?deviceKeyId=${encodeURIComponent(deviceKeyId)}`,
+      { ...customer, raw: true },
+    );
+    return res.blob();
+  },
   listDeviceKeys: () =>
     request<import("./types").DeviceKey[]>("/portal/device-keys", customer),
   createDeviceKey: (label: string) =>
-    request<import("./types").DeviceKey & { secret: string }>(
-      "/portal/device-keys",
-      { ...customer, method: "POST", body: JSON.stringify({ label }) },
-    ),
+    request<
+      import("./types").DeviceKey & {
+        secret: string;
+        wireguardPeers: import("./types").WgPeerOnce[];
+      }
+    >("/portal/device-keys", {
+      ...customer,
+      method: "POST",
+      body: JSON.stringify({ label }),
+    }),
   revokeDeviceKey: (id: string) =>
     request<{ ok: boolean }>(`/portal/device-keys/${id}`, {
       ...customer,
       method: "DELETE",
     }),
   rotateDeviceKey: (id: string) =>
-    request<import("./types").DeviceKey & { secret: string }>(
-      `/portal/device-keys/${id}/rotate`,
-      { ...customer, method: "POST" },
-    ),
+    request<
+      import("./types").DeviceKey & {
+        secret: string;
+        wireguardPeers: import("./types").WgPeerOnce[];
+      }
+    >(`/portal/device-keys/${id}/rotate`, {
+      ...customer,
+      method: "POST",
+    }),
 
   // ---- Billing ----
   billingSubscription: () =>
@@ -288,6 +309,18 @@ export const api = {
       ...admin,
       method: "DELETE",
     }),
+  adminServerPeers: (id: string) =>
+    request<{
+      server: { id: string; name: string; protocol: string };
+      peers: import("./types").AdminServerPeer[];
+    }>(`/admin/servers/${id}/peers`, admin),
+  adminServerPeersText: async (id: string): Promise<string> => {
+    const res = await request<Response>(`/admin/servers/${id}/peers?format=text`, {
+      ...admin,
+      raw: true,
+    });
+    return res.text();
+  },
   adminSettings: () =>
     request<import("./types").AdminSettings>("/admin/settings", admin),
   updateSettings: (body: Record<string, unknown>) =>

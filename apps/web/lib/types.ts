@@ -35,6 +35,8 @@ export interface Plan {
   active?: boolean;
 }
 
+export type ServerProtocol = "OPENVPN" | "WIREGUARD";
+
 export interface PublicServer {
   id: string;
   name: string;
@@ -45,6 +47,14 @@ export interface PublicServer {
   speedMbps: number;
   loadPercent: number;
   sessions: number;
+  protocol: ServerProtocol;
+  // WireGuard endpoint material — present only when protocol === "WIREGUARD".
+  endpointHost?: string;
+  endpointPort?: number;
+  serverPublicKey?: string;
+  dnsServers?: string;
+  mtu?: number;
+  addressRange?: string;
 }
 
 export interface PortalServer extends PublicServer {
@@ -100,6 +110,16 @@ export interface DeviceKey {
   lastUsedAt: string | null;
 }
 
+/** WireGuard peer created with a device key; clientPrivateKey is present
+ *  ONLY in the create/rotate response (shown once, like the key secret). */
+export interface WgPeerOnce {
+  serverId: string;
+  serverName: string;
+  clientPublicKey: string;
+  tunnelIp: string;
+  clientPrivateKey: string;
+}
+
 export interface CouponValidation {
   valid: boolean;
   code: string;
@@ -152,6 +172,15 @@ export interface AdminServer extends PublicServer {
   ovpnConfig?: string;
   enabled: boolean;
   source: string;
+}
+
+export interface AdminServerPeer {
+  deviceKeyId: string;
+  deviceLabel: string;
+  userEmail: string;
+  clientPublicKey: string;
+  tunnelIp: string;
+  createdAt: string;
 }
 
 export interface AdminSettings {

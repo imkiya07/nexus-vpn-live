@@ -4,7 +4,7 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
 export async function truncate(prisma: PrismaService) {
-  await prisma.$executeRawUnsafe(`TRUNCATE TABLE "WebhookEvent","PasswordResetToken","DeviceKey","AuditLog","CouponRedemption","Invoice","Subscription","Coupon","Plan","ManualServer","SiteSetting","AdminUser","User" RESTART IDENTITY CASCADE`);
+  await prisma.$executeRawUnsafe(`TRUNCATE TABLE "WebhookEvent","PasswordResetToken","WireGuardPeer","DeviceKey","AuditLog","CouponRedemption","Invoice","Subscription","Coupon","Plan","ManualServer","SiteSetting","AdminUser","User" RESTART IDENTITY CASCADE`);
 }
 
 export async function seedBase(prisma: PrismaService) {

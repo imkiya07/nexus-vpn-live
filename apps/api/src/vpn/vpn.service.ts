@@ -5,6 +5,11 @@ export interface VpnServer {
   id: string; name: string; country: string; countryCode: string; city: string;
   tier: 'free' | 'premium'; speedMbps: number; loadPercent: number; sessions: number;
   source: 'feed' | 'manual'; config?: string; // internal only — never exposed publicly
+  protocol: 'OPENVPN' | 'WIREGUARD';
+  // WireGuard endpoint material (manual WIREGUARD servers only; the server
+  // public key is public by design — no secret material here).
+  endpointHost?: string; endpointPort?: number; serverPublicKey?: string;
+  dnsServers?: string; mtu?: number; addressRange?: string;
 }
 
 const FEED_URL = 'https://www.vpngate.net/api/iphone/';
@@ -50,7 +55,7 @@ export class VpnService {
       tier: (i < FREE_COUNT ? 'free' : 'premium') as 'free' | 'premium',
       speedMbps: Math.round((r.speed / 1_000_000) * 10) / 10,
       loadPercent: Math.min(95, Math.round(r.sessions / 2)),
-      sessions: r.sessions, source: 'feed' as const,
+      sessions: r.sessions, source: 'feed' as const, protocol: 'OPENVPN' as const, // VPN Gate is OpenVPN-only
       config: r.configB64 ? Buffer.from(r.configB64, 'base64').toString('utf8') : '',
     }));
   }
@@ -81,6 +86,14 @@ export class VpnService {
       id: m.id, name: m.name, country: m.country, countryCode: m.countryCode, city: m.city,
       tier: m.tier, speedMbps: m.speedMbps ?? 0, loadPercent: m.loadPercent ?? 0,
       sessions: m.sessions ?? 0, source: 'manual', config: m.ovpnConfig,
+      protocol: m.protocol,
+      ...(m.protocol === 'WIREGUARD'
+        ? {
+            endpointHost: m.endpointHost, endpointPort: m.endpointPort,
+            serverPublicKey: m.serverPublicKey, dnsServers: m.dnsServers,
+            mtu: m.mtu, addressRange: m.addressRange,
+          }
+        : {}),
     }));
     // A manual server with the same name/host as a feed entry overrides it.
     const names = new Set(manualServers.map((s) => s.name));
@@ -92,8 +105,18 @@ export class VpnService {
     return all.find((s) => s.id === id) || null;
   }
 
-  /** Public shape — no config material. */
+  /** Public shape — no config material, no private keys. */
   pub(s: VpnServer) {
-    return { id: s.id, name: s.name, country: s.country, countryCode: s.countryCode, city: s.city, tier: s.tier, speedMbps: s.speedMbps, loadPercent: s.loadPercent, sessions: s.sessions };
+    return {
+      id: s.id, name: s.name, country: s.country, countryCode: s.countryCode, city: s.city, tier: s.tier,
+      speedMbps: s.speedMbps, loadPercent: s.loadPercent, sessions: s.sessions, protocol: s.protocol,
+      ...(s.protocol === 'WIREGUARD'
+        ? {
+            endpointHost: s.endpointHost, endpointPort: s.endpointPort,
+            serverPublicKey: s.serverPublicKey, dnsServers: s.dnsServers,
+            mtu: s.mtu, addressRange: s.addressRange,
+          }
+        : {}),
+    };
   }
 }

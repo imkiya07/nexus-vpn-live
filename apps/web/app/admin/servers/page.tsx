@@ -22,7 +22,14 @@ interface ServerForm {
   countryCode: string;
   city: string;
   tier: "free" | "premium";
+  protocol: "OPENVPN" | "WIREGUARD";
   ovpnConfig: string;
+  endpointHost: string;
+  endpointPort: number;
+  serverPublicKey: string;
+  dnsServers: string;
+  mtu: number;
+  addressRange: string;
   enabled: boolean;
 }
 
@@ -32,7 +39,14 @@ const EMPTY: ServerForm = {
   countryCode: "",
   city: "",
   tier: "free",
+  protocol: "OPENVPN",
   ovpnConfig: "",
+  endpointHost: "",
+  endpointPort: 51820,
+  serverPublicKey: "",
+  dnsServers: "1.1.1.1",
+  mtu: 1420,
+  addressRange: "10.8.0.0/24",
   enabled: true,
 };
 
@@ -43,6 +57,19 @@ export default function AdminServersPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [peersFor, setPeersFor] = useState<AdminServer | null>(null);
+  const [peersText, setPeersText] = useState<string | null>(null);
+
+  async function showPeers(s: AdminServer) {
+    setError(null);
+    setPeersFor(s);
+    setPeersText(null);
+    try {
+      setPeersText(await api.adminServerPeersText(s.id));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not load peers.");
+    }
+  }
 
   const load = useCallback(async () => {
     try {
@@ -65,7 +92,14 @@ export default function AdminServersPage() {
       countryCode: s.countryCode,
       city: s.city,
       tier: s.tier,
+      protocol: s.protocol ?? "OPENVPN",
       ovpnConfig: s.ovpnConfig ?? "",
+      endpointHost: s.endpointHost ?? "",
+      endpointPort: s.endpointPort ?? 51820,
+      serverPublicKey: s.serverPublicKey ?? "",
+      dnsServers: s.dnsServers ?? "1.1.1.1",
+      mtu: s.mtu ?? 1420,
+      addressRange: s.addressRange ?? "10.8.0.0/24",
       enabled: s.enabled,
     });
   }
@@ -137,6 +171,7 @@ export default function AdminServersPage() {
                 <th className="px-5 py-3">Location</th>
                 <th className="px-5 py-3">Name</th>
                 <th className="px-5 py-3">Source</th>
+                <th className="px-5 py-3">Protocol</th>
                 <th className="px-5 py-3">Tier</th>
                 <th className="px-5 py-3">Load</th>
                 <th className="px-5 py-3">Enabled</th>
@@ -151,6 +186,13 @@ export default function AdminServersPage() {
                   </td>
                   <td className="px-5 py-3 text-muted">{s.name}</td>
                   <td className="px-5 py-3 text-muted">{s.source}</td>
+                  <td className="px-5 py-3">
+                    {s.protocol === "WIREGUARD" ? (
+                      <Pill>WireGuard</Pill>
+                    ) : (
+                      <Pill tone="neutral">OpenVPN</Pill>
+                    )}
+                  </td>
                   <td className="px-5 py-3">
                     {s.tier === "premium" ? (
                       <span className="text-cyan">Premium</span>
@@ -171,6 +213,11 @@ export default function AdminServersPage() {
                         <button className="font-bold text-cyan hover:underline" onClick={() => startEdit(s)}>
                           Edit
                         </button>
+                        {s.protocol === "WIREGUARD" && (
+                          <button className="font-bold text-cyan hover:underline" onClick={() => void showPeers(s)}>
+                            Peers
+                          </button>
+                        )}
                         <button className="font-bold text-warning hover:underline" onClick={() => void remove(s)}>
                           Delete
                         </button>
@@ -185,6 +232,37 @@ export default function AdminServersPage() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {peersFor && (
+        <Card>
+          <h2 className="text-[17px] font-bold">
+            WireGuard peers — {peersFor.name}
+          </h2>
+          <p className="mt-1 text-muted">
+            Save this list on the server and apply it with{" "}
+            <code className="font-mono text-[13px]">deploy/wg-apply-peers.sh</code>{" "}
+            (see WIREGUARD.md). Lines are{" "}
+            <code className="font-mono text-[13px]">&lt;client public key&gt; &lt;tunnel IP&gt;</code>;
+            private keys are never shown here.
+          </p>
+          {peersText === null ? (
+            <Loading label="Loading peers…" />
+          ) : peersText.trim() === "" ? (
+            <p className="mt-3 text-muted">No peers yet — they appear when customers create device keys.</p>
+          ) : (
+            <textarea
+              readOnly
+              className={`${inputCls} mt-3 h-40 py-2 font-mono text-[12px]`}
+              value={peersText}
+            />
+          )}
+          <div className="mt-3">
+            <SecondaryButton onClick={() => { setPeersFor(null); setPeersText(null); }}>
+              Close
+            </SecondaryButton>
+          </div>
+        </Card>
       )}
 
       {!isSupport && (
@@ -221,20 +299,68 @@ export default function AdminServersPage() {
                 <option value="premium">premium</option>
               </select>
             </div>
+            <div>
+              <label className={labelCls}>Protocol</label>
+              <select className={inputCls} value={form.protocol}
+                onChange={(e) => setForm({ ...form, protocol: e.target.value as ServerForm["protocol"] })}>
+                <option value="OPENVPN">OpenVPN</option>
+                <option value="WIREGUARD">WireGuard</option>
+              </select>
+            </div>
             <label className="flex items-center gap-2 self-end text-muted">
               <input type="checkbox" checked={form.enabled}
                 onChange={(e) => setForm({ ...form, enabled: e.target.checked })} />
               Enabled
             </label>
-            <div className="md:col-span-2">
-              <label className={labelCls}>OpenVPN config (.ovpn contents)</label>
-              <textarea
-                className={`${inputCls} h-40 py-2 font-mono text-[12px]`}
-                value={form.ovpnConfig}
-                onChange={(e) => setForm({ ...form, ovpnConfig: e.target.value })}
-                placeholder={"client\ndev tun\nproto udp\nremote …"}
-              />
-            </div>
+            {form.protocol === "OPENVPN" && (
+              <div className="md:col-span-2">
+                <label className={labelCls}>OpenVPN config (.ovpn contents)</label>
+                <textarea
+                  className={`${inputCls} h-40 py-2 font-mono text-[12px]`}
+                  value={form.ovpnConfig}
+                  onChange={(e) => setForm({ ...form, ovpnConfig: e.target.value })}
+                  placeholder={"client\ndev tun\nproto udp\nremote …"}
+                />
+              </div>
+            )}
+            {form.protocol === "WIREGUARD" && (
+              <>
+                <div>
+                  <label className={labelCls}>Endpoint host (public IP or hostname)</label>
+                  <input className={inputCls} required value={form.endpointHost}
+                    onChange={(e) => setForm({ ...form, endpointHost: e.target.value })} placeholder="203.0.113.10" />
+                </div>
+                <div>
+                  <label className={labelCls}>Endpoint port (UDP)</label>
+                  <input className={inputCls} required type="number" min={1} max={65535} value={form.endpointPort}
+                    onChange={(e) => setForm({ ...form, endpointPort: Number(e.target.value) })} placeholder="51820" />
+                </div>
+                <div className="md:col-span-2">
+                  <label className={labelCls}>Server public key</label>
+                  <input className={`${inputCls} font-mono text-[12px]`} required value={form.serverPublicKey}
+                    onChange={(e) => setForm({ ...form, serverPublicKey: e.target.value })}
+                    placeholder="Printed by WIREGUARD_SERVER_SETUP.sh on the VPS" />
+                </div>
+                <div>
+                  <label className={labelCls}>DNS servers (comma-separated)</label>
+                  <input className={inputCls} value={form.dnsServers}
+                    onChange={(e) => setForm({ ...form, dnsServers: e.target.value })} placeholder="1.1.1.1" />
+                </div>
+                <div>
+                  <label className={labelCls}>MTU</label>
+                  <input className={inputCls} type="number" min={576} max={9000} value={form.mtu}
+                    onChange={(e) => setForm({ ...form, mtu: Number(e.target.value) })} placeholder="1420" />
+                </div>
+                <div>
+                  <label className={labelCls}>Tunnel address range (CIDR)</label>
+                  <input className={inputCls} required value={form.addressRange}
+                    onChange={(e) => setForm({ ...form, addressRange: e.target.value })} placeholder="10.8.0.0/24" />
+                  <p className="mt-1 text-muted">
+                    Must match the range printed by the server setup script; the server takes the first host address, peers are allocated from the second.
+                  </p>
+                </div>
+              </>
+            )}
             <div className="flex gap-3">
               <PrimaryButton type="submit" disabled={busy}>
                 {busy ? "Saving…" : editingId ? "Save changes" : "Add server"}

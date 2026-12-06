@@ -47,6 +47,11 @@ enum DeviceKeyStatus {
   revoked
 }
 
+enum ServerProtocol {
+  OPENVPN
+  WIREGUARD
+}
+
 model User {
   id           String   @id @default(cuid())
   name         String
@@ -73,17 +78,17 @@ model AdminUser {
 }
 
 model Plan {
-  id                String  @id @default(cuid())
-  slug              String  @unique
+  id                String   @id @default(cuid())
+  slug              String   @unique
   name              String
   tagline           String?
-  monthlyPriceCents Int     @default(0)
-  yearlyPriceCents  Int     @default(0)
-  twoYearPriceCents Int     @default(0)
-  features          Json    @default("[]")
-  highlighted       Boolean @default(false)
-  tier              Tier    @default(free)
-  active            Boolean @default(true)
+  monthlyPriceCents Int      @default(0)
+  yearlyPriceCents  Int      @default(0)
+  twoYearPriceCents Int      @default(0)
+  features          Json     @default("[]")
+  highlighted       Boolean  @default(false)
+  tier              Tier     @default(free)
+  active            Boolean  @default(true)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
@@ -139,37 +144,51 @@ model Subscription {
 
 model Invoice {
   // Insert-only: no code path updates or deletes invoice rows after creation.
-  id              String   @id @default(cuid())
-  number          String   @unique
+  id              String    @id @default(cuid())
+  number          String    @unique
   userId          String
   subscriptionId  String?
   amountCents     Int
-  currency        String   @default("usd")
-  status          String   @default("paid")
-  description     String   @default("")
+  currency        String    @default("usd")
+  status          String    @default("paid")
+  description     String    @default("")
   periodStart     DateTime?
   periodEnd       DateTime?
   stripeInvoiceId String?
   stripeSessionId String?
-  createdAt       DateTime @default(now())
+  createdAt       DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model ManualServer {
-  id          String  @id @default(cuid())
+  id          String   @id @default(cuid())
   name        String
   country     String
-  countryCode String  @default("")
-  city        String  @default("")
-  tier        Tier    @default(free)
-  ovpnConfig  String  @default("")
-  enabled     Boolean @default(true)
+  countryCode String   @default("")
+  city        String   @default("")
+  tier        Tier     @default(free)
+  ovpnConfig  String   @default("")
+  enabled     Boolean  @default(true)
   speedMbps   Float?
   loadPercent Int?
   sessions    Int?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  // Protocol + WireGuard material. VPN Gate feed servers are always OPENVPN;
+  // these fields only apply to admin-managed servers. For WIREGUARD servers,
+  // ovpnConfig is unused and the fields below describe the WireGuard endpoint
+  // (populated from deploy/WIREGUARD_SERVER_SETUP.sh output — see WIREGUARD.md).
+  protocol        ServerProtocol @default(OPENVPN)
+  endpointHost    String         @default("") // public host/IP clients connect to
+  endpointPort    Int            @default(51820) // WireGuard UDP listen port
+  serverPublicKey String         @default("") // WireGuard public key of the server
+  dnsServers      String         @default("1.1.1.1") // comma-separated, written into client configs
+  mtu             Int            @default(1420)
+  addressRange    String         @default("10.8.0.0/24") // tunnel subnet; .1 = server, peers from .2
+
+  wireguardPeers WireGuardPeer[]
 }
 
 model SiteSetting {
@@ -200,6 +219,29 @@ model DeviceKey {
   lastUsedAt  DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  wireguardPeers WireGuardPeer[]
+}
+
+// One WireGuard peer = one device key on one WireGuard server. The client
+// keypair is generated server-side at peer creation; the private key is
+// AES-256-GCM encrypted at rest (see wireguard/wireguard.util.ts) and is
+// only ever revealed in the device-key create/rotate response (once) and
+// inside the .conf file the owner downloads for their own device.
+model WireGuardPeer {
+  id                        String   @id @default(cuid())
+  deviceKeyId               String
+  serverId                  String
+  clientPublicKey           String
+  clientPrivateKeyEncrypted String
+  tunnelIp                  String // host address inside the server's addressRange, e.g. 10.8.0.2
+  createdAt                 DateTime @default(now())
+
+  deviceKey DeviceKey    @relation(fields: [deviceKeyId], references: [id], onDelete: Cascade)
+  server    ManualServer @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+  @@unique([deviceKeyId, serverId])
+  @@unique([serverId, tunnelIp])
 }
 
 model PasswordResetToken {

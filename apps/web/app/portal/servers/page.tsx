@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { api, flagEmoji, ApiError } from "@/lib/api";
-import type { PortalServer } from "@/lib/types";
+import type { DeviceKey, PortalServer } from "@/lib/types";
 import { EmptyState, ErrorBox, Loading, Pill } from "@/components/ui";
 
 export default function PortalServersPage() {
@@ -12,6 +12,8 @@ export default function PortalServersPage() {
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [deviceKeys, setDeviceKeys] = useState<DeviceKey[]>([]);
+  const [deviceKeyId, setDeviceKeyId] = useState<string>("");
 
   useEffect(() => {
     api
@@ -20,6 +22,14 @@ export default function PortalServersPage() {
       .catch(() =>
         setError("Server list unavailable right now. Please try again later."),
       );
+    api
+      .listDeviceKeys()
+      .then((keys) => {
+        const active = keys.filter((k) => k.status === "active");
+        setDeviceKeys(active);
+        if (active.length > 0) setDeviceKeyId(active[0].id);
+      })
+      .catch(() => setDeviceKeys([]));
   }, []);
 
   const filtered = useMemo(() => {
@@ -35,11 +45,22 @@ export default function PortalServersPage() {
     setNotice(null);
     setBusyId(server.id);
     try {
-      const blob = await api.downloadServerConfig(server.id);
+      const isWg = server.protocol === "WIREGUARD";
+      if (isWg && !deviceKeyId) {
+        setNotice(
+          "WireGuard configs are per-device: create a device key first, then download the config for it.",
+        );
+        return;
+      }
+      const blob = isWg
+        ? await api.downloadWireGuardConfig(server.id, deviceKeyId)
+        : await api.downloadServerConfig(server.id);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${server.name || server.id}.ovpn`;
+      a.download = isWg
+        ? `${server.name || server.id}.conf`
+        : `${server.name || server.id}.ovpn`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -65,8 +86,26 @@ export default function PortalServersPage() {
         <h1 className="text-[26px] font-bold">VPN servers</h1>
         <p className="mt-1 text-muted">
           Download an OpenVPN configuration for any server your plan can access.
+          WireGuard servers issue a per-device .conf — pick the device key it
+          belongs to.
         </p>
       </div>
+      {deviceKeys.length > 1 && (
+        <label className="flex max-w-md items-center gap-3 text-muted">
+          Device key
+          <select
+            className="h-10 flex-1 rounded-[14px] border border-secondary-btn bg-card px-3 text-ink"
+            value={deviceKeyId}
+            onChange={(e) => setDeviceKeyId(e.target.value)}
+          >
+            {deviceKeys.map((k) => (
+              <option key={k.id} value={k.id}>
+                {k.label} · {k.fingerprint}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <input
         className="h-10 w-full max-w-md rounded-[14px] border border-secondary-btn bg-card px-3 text-ink placeholder:text-muted"
         placeholder="Search country or city…"
@@ -92,6 +131,7 @@ export default function PortalServersPage() {
                 <th className="px-5 py-3">Server</th>
                 <th className="px-5 py-3">Speed</th>
                 <th className="px-5 py-3">Load</th>
+                <th className="px-5 py-3">Protocol</th>
                 <th className="px-5 py-3">Tier</th>
                 <th className="px-5 py-3">Config</th>
               </tr>
@@ -108,6 +148,13 @@ export default function PortalServersPage() {
                   </td>
                   <td className="px-5 py-3 text-muted">{s.loadPercent}%</td>
                   <td className="px-5 py-3">
+                    {s.protocol === "WIREGUARD" ? (
+                      <Pill>WireGuard</Pill>
+                    ) : (
+                      <Pill tone="neutral">OpenVPN</Pill>
+                    )}
+                  </td>
+                  <td className="px-5 py-3">
                     {s.tier === "premium" ? (
                       <span className="text-cyan">Premium</span>
                     ) : (
@@ -116,13 +163,26 @@ export default function PortalServersPage() {
                   </td>
                   <td className="px-5 py-3">
                     {s.accessible ? (
-                      <button
-                        onClick={() => void download(s)}
-                        disabled={busyId === s.id}
-                        className="font-bold text-cyan hover:underline disabled:opacity-50"
-                      >
-                        {busyId === s.id ? "Preparing…" : "Download .ovpn"}
-                      </button>
+                      s.protocol === "WIREGUARD" && deviceKeys.length === 0 ? (
+                        <Link
+                          href="/portal/devices"
+                          className="font-bold text-cyan hover:underline"
+                        >
+                          Create a device key first
+                        </Link>
+                      ) : (
+                        <button
+                          onClick={() => void download(s)}
+                          disabled={busyId === s.id}
+                          className="font-bold text-cyan hover:underline disabled:opacity-50"
+                        >
+                          {busyId === s.id
+                            ? "Preparing…"
+                            : s.protocol === "WIREGUARD"
+                              ? "Download WireGuard config"
+                              : "Download .ovpn"}
+                        </button>
+                      )
                     ) : (
                       <span className="flex items-center gap-2">
                         <Pill tone="warning">PREMIUM</Pill>
