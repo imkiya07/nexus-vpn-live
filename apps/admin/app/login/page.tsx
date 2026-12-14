@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/AuthShell";
 import { ErrorBox, PrimaryButton, inputCls, labelCls } from "@/components/ui";
@@ -47,7 +46,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <AuthShell title="Admin log in" sub="NEXUS VPN Admin Control Center.">
+    <AuthShell title="Admin log in" sub="Biku VPN Admin Control Center.">
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         {error && <ErrorBox message={error} />}
         <div>
@@ -77,9 +76,6 @@ export default function AdminLoginPage() {
         <PrimaryButton type="submit" disabled={busy}>
           {busy ? "Logging in…" : "Log in to console"}
         </PrimaryButton>
-        <Link href="/" className="text-center text-cyan hover:underline">
-          Back to website
-        </Link>
       </form>
     </AuthShell>
   );

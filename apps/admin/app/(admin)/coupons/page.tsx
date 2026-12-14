@@ -190,7 +190,7 @@ export default function AdminCouponsPage() {
             <div>
               <label className={labelCls}>Code</label>
               <input className={inputCls} required value={form.code}
-                onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="NEXUS60" />
+                onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="BIKU60" />
             </div>
             <div>
               <label className={labelCls}>Type</label>

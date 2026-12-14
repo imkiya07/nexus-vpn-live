@@ -4,7 +4,7 @@ import Link from "next/link";
 export function Wordmark({ size = 22 }: { size?: number }) {
   return (
     <span className="font-bold text-ink" style={{ fontSize: size }}>
-      ◈ NEXUS <span className="text-cyan">VPN</span>
+      ◈ Biku <span className="text-cyan">VPN</span>
     </span>
   );
 }
