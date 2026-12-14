@@ -130,6 +130,14 @@ export const api = {
     request<import("./types").Invoice[]>("/portal/invoices", customer),
   portalServers: () =>
     request<import("./types").PortalServer[]>("/portal/servers", customer),
+  myTickets: () =>
+    request<import("./types").SupportTicket[]>("/support/tickets", customer),
+  createTicket: (body: { subject: string; message: string }) =>
+    request<import("./types").SupportTicket>("/support/tickets", { ...customer, method: "POST", body: JSON.stringify(body) }),
+  replyTicket: (id: string, body: string) =>
+    request<import("./types").TicketMessage>(`/support/tickets/${id}/messages`, { ...customer, method: "POST", body: JSON.stringify({ body }) }),
+  announcements: () =>
+    request<import("./types").Announcement[]>("/announcements", customer),
   downloadServerConfig: async (serverId: string): Promise<Blob> => {
     const res = await request<Response>(
       `/portal/servers/${serverId}/config`,

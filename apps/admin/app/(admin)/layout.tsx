@@ -16,8 +16,10 @@ const NAV = [
   { href: "/invoices", label: "Payments", icon: "🧾" },
   { href: "/analytics", label: "Analytics", icon: "📈" },
   { href: "/reports", label: "Reports", icon: "📄" },
+  { href: "/tickets", label: "Support Tickets", icon: "🎟" },
   { href: "/coupons", label: "Promotions", icon: "🎟" },
-  { href: "/audit", label: "Security", icon: "🛡" },
+  { href: "/notifications", label: "Notifications", icon: "🔔" },
+  { href: "/security", label: "Security", icon: "🛡" },
   { href: "/roles", label: "Admin Roles", icon: "🔑" },
   { href: "/settings", label: "Settings", icon: "⚙" },
 ];
@@ -28,7 +30,15 @@ const RANGES: { key: RangeKey; label: string }[] = [
   { key: "90d", label: "Last 90 Days" },
   { key: "custom", label: "Custom Range" },
 ];
-export function roleLabel(role?: string) { return role === "admin" ? "Super Admin" : "Support"; }
+export function roleLabel(role?: string) { return role === "admin"
+    ? "Super Admin"
+    : role === "finance"
+      ? "Finance"
+      : role === "server_manager"
+        ? "Server Manager"
+        : role === "analyst"
+          ? "Analyst"
+          : "Support"; }
 function Shell({ children }: { children: React.ReactNode }) {
   const { admin, logout } = useAdminAuth();
   const pathname = usePathname();
@@ -42,6 +52,39 @@ function Shell({ children }: { children: React.ReactNode }) {
   const [showLogout, setShowLogout] = useState(false);
   const [notes, setNotes] = useState<AuditLog[]>([]);
   const [notesLoading, setNotesLoading] = useState(false);
+  const [previewRole, setPreviewRole] = useState<string | null>(null);
+  const [permLevels, setPermLevels] = useState<Record<string, string> | null>(null);
+  useEffect(() => {
+    const read = () => setPreviewRole(window.localStorage.getItem("biku-role-preview"));
+    read();
+    window.addEventListener("biku-role-preview", read);
+    api
+      .adminRolePermissions()
+      .then((m) => {
+        const levels: Record<string, string> = {};
+        for (const perm of m.permissions) levels[`${perm.role}:${perm.module}`] = perm.level;
+        setPermLevels(levels);
+      })
+      .catch(() => setPermLevels(null));
+    return () => window.removeEventListener("biku-role-preview", read);
+  }, []);
+  const NAV_MODULE: Record<string, string> = {
+    "/users": "users",
+    "/servers": "servers",
+    "/plans": "payments",
+    "/invoices": "payments",
+    "/tickets": "users",
+    "/coupons": "payments",
+    "/notifications": "users",
+    "/security": "security",
+    "/settings": "settings",
+  };
+  const visibleNav = NAV.filter((item) => {
+    if (!previewRole || !permLevels) return true;
+    const mod = NAV_MODULE[item.href];
+    if (!mod) return true;
+    return permLevels[`${previewRole}:${mod}`] !== "none";
+  });
   const openBell = async () => {
     setShowBell(true); setNotesLoading(true);
     try { const l = await api.adminAuditLogs(); setNotes(Array.isArray(l) ? l.slice(0, 15) : []); } catch { setNotes([]); } finally { setNotesLoading(false); }
@@ -55,7 +98,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           {!collapsed && (<span className="text-lg font-bold">Biku <span className="text-primary">VPN</span></span>)}
         </Link>
         <nav className="flex-1 space-y-1 px-3">
-          {NAV.map((item) => {
+          {visibleNav.map((item) => {
             const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
             return (
               <Link key={item.href} href={item.href} title={item.label} className={active ? "flex items-center gap-3 rounded-xl bg-selected px-3 py-2.5 text-sm font-semibold text-ink" : "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted hover:bg-selected hover:text-ink"}>
@@ -97,6 +140,22 @@ function Shell({ children }: { children: React.ReactNode }) {
           <span>Operational metrics only — Biku does not log user browsing activity.</span>
           <span>Active Role: <span className="font-semibold text-green-400">{roleLabel(admin?.role)}</span></span>
         </div>
+        {previewRole ? (
+          <div className="mx-4 mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-sm">
+            <span>
+              Previewing as {roleLabel(previewRole)} — preview only. Real permissions are still enforced server-side.
+            </span>
+            <button
+              className="ml-auto underline"
+              onClick={() => {
+                window.localStorage.removeItem("biku-role-preview");
+                window.dispatchEvent(new Event("biku-role-preview"));
+              }}
+            >
+              Exit preview
+            </button>
+          </div>
+        ) : null}
         <main className="mx-auto w-full max-w-[1500px]">{children}</main>
       </div>
       {showBell && (<div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 p-4" onClick={() => setShowBell(false)}><div className="mt-16 w-full max-w-lg rounded-2xl border border-line bg-card p-4" onClick={(e) => e.stopPropagation()}><div className="flex items-center justify-between"><h2 className="font-bold">System notifications</h2><button onClick={() => setShowBell(false)} className="text-muted">✕</button></div><p className="text-xs text-muted">Latest audit-log entries.</p>{notesLoading ? <p className="mt-3 text-sm text-muted">Loading…</p> : notes.length === 0 ? <p className="mt-3 text-sm text-muted">No audit entries yet.</p> : (<ul className="mt-3 max-h-96 space-y-2 overflow-y-auto text-sm">{notes.map((n) => (<li key={String(n.id)} className="rounded-xl bg-selected px-3 py-2"><span className="font-semibold">{String(n.action || "")}</span> <span className="text-muted">— {String(n.adminEmail || "")}</span></li>))}</ul>)}</div></div>)}

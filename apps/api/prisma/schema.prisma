@@ -11,6 +11,9 @@ datasource db {
 enum AdminRole {
   admin
   support
+  finance
+  server_manager
+  analyst
 }
 
 enum Tier {
@@ -59,8 +62,10 @@ model User {
   passwordHash String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  suspendedAt   DateTime?
 
   subscriptions     Subscription[]
+  tickets       SupportTicket[]
   invoices          Invoice[]
   deviceKeys        DeviceKey[]
   resetTokens       PasswordResetToken[]
@@ -157,6 +162,7 @@ model Invoice {
   stripeInvoiceId String?
   stripeSessionId String?
   createdAt       DateTime  @default(now())
+  refundRequestedAt DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -260,4 +266,57 @@ model WebhookEvent {
   eventId     String   @unique // Stripe event id — idempotency key
   type        String
   processedAt DateTime @default(now())
+}
+
+model SupportTicket {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email     String
+  subject   String
+  status    String   @default("open")
+  priority  String   @default("normal")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  messages  TicketMessage[]
+}
+
+model TicketMessage {
+  id        String        @id @default(cuid())
+  ticketId  String
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender    String
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  audience  String   @default("all")
+  status    String   @default("sent")
+  createdAt DateTime @default(now())
+  sentAt    DateTime?
+}
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  name       String
+  keyHash    String    @unique
+  keyPrefix  String
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+}
+
+model RolePermission {
+  id        String    @id @default(cuid())
+  role      AdminRole
+  module    String
+  level     String    @default("none")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([role, module])
 }

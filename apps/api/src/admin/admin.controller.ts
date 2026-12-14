@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, Res, UseGuards, ForbiddenException, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param,
+  Patch, Post, Put, Query, Req, Res, UseGuards, ForbiddenException, BadRequestException, NotFoundException } from '@nestjs/common';
 import { Response } from 'express';
 import * as bcrypt from 'bcryptjs';
 import { AdminGuard, AdminWriteGuard } from '../common/guards';
@@ -67,14 +68,95 @@ export class AdminController {
       this.prisma.user.count({ where }),
       this.prisma.user.findMany({ where, skip: (Number(page) - 1) * Number(pageSize), take: Number(pageSize), orderBy: { createdAt: 'desc' }, include: { subscriptions: { include: { plan: true }, orderBy: { createdAt: 'desc' }, take: 1 } } }),
     ]);
-    return { total, page: Number(page), pageSize: Number(pageSize), users: rows.map((u) => ({ id: u.id, name: u.name, email: u.email, createdAt: u.createdAt, subscription: u.subscriptions[0] ? { planName: u.subscriptions[0].plan.name, status: u.subscriptions[0].status, period: u.subscriptions[0].period, currentPeriodEnd: u.subscriptions[0].currentPeriodEnd } : null })) };
+    return { total, page: Number(page), pageSize: Number(pageSize), users: rows.map((u) => ({ id: u.id, name: u.name, email: u.email, createdAt: u.createdAt, suspendedAt: u.suspendedAt, subscription: u.subscriptions[0] ? { planName: u.subscriptions[0].plan.name, status: u.subscriptions[0].status, period: u.subscriptions[0].period, currentPeriodEnd: u.subscriptions[0].currentPeriodEnd } : null })) };
   }
 
   @Get('users/:id')
   async user(@Param('id') id: string) {
     const u = await this.prisma.user.findUnique({ where: { id }, include: { subscriptions: { include: { plan: true } }, invoices: true, deviceKeys: true } });
     if (!u) throw new NotFoundException({ code: 'NOT_FOUND', message: 'User not found' });
-    return { id: u.id, name: u.name, email: u.email, createdAt: u.createdAt, subscriptions: u.subscriptions, invoices: u.invoices, deviceKeys: u.deviceKeys.map((k) => ({ id: k.id, label: k.label, fingerprint: k.fingerprint, status: k.status })) };
+    return { id: u.id, name: u.name, email: u.email, createdAt: u.createdAt, suspendedAt: u.suspendedAt, subscriptions: u.subscriptions, invoices: u.invoices, deviceKeys: u.deviceKeys.map((k) => ({ id: k.id, label: k.label, fingerprint: k.fingerprint, status: k.status })) };
+  }
+
+
+  @Post('users')
+  async createUser(@Req() req: any, @Body() b: any) {
+    const email = String(b.email ?? '').trim().toLowerCase();
+    const name = String(b.name ?? '').trim();
+    const password = String(b.password ?? '');
+    if (!name || !email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      throw new BadRequestException({ code: 'VALIDATION_ERROR', message: 'A valid name and email are required.' });
+    }
+    if (password.length < 8) {
+      throw new BadRequestException({ code: 'VALIDATION_ERROR', message: 'Password must be at least 8 characters.' });
+    }
+    const existing = await this.prisma.user.findUnique({ where: { email } });
+    if (existing) {
+      throw new BadRequestException({ code: 'EMAIL_TAKEN', message: 'A user with this email already exists.' });
+    }
+    const user = await this.prisma.user.create({ data: { name, email, passwordHash: await bcrypt.hash(password, 10) } });
+    if (b.planId) {
+      const plan = await this.prisma.plan.findUnique({ where: { id: b.planId } });
+      if (plan) {
+        const days = Number(b.days ?? 30) || 30;
+        const end = new Date();
+        end.setDate(end.getDate() + days);
+        await this.prisma.subscription.create({ data: { userId: user.id, planId: plan.id, status: 'active', source: 'admin', period: 'monthly', currentPeriodStart: new Date(), currentPeriodEnd: end } });
+      }
+    }
+    await this.audit(req, 'user.create', 'User', user.id, { email });
+    return { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt, suspendedAt: null, premium: false, plan: b.planId ?? null };
+  }
+
+  @Patch('users/:id/suspend')
+  async suspendUser(@Req() req: any, @Param('id') id: string) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException('User not found');
+    const updated = await this.prisma.user.update({ where: { id }, data: { suspendedAt: new Date() } });
+    await this.audit(req, 'user.suspend', 'User', id, { email: user.email });
+    return { id: updated.id, suspendedAt: updated.suspendedAt };
+  }
+
+  @Patch('users/:id/unsuspend')
+  async unsuspendUser(@Req() req: any, @Param('id') id: string) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException('User not found');
+    const updated = await this.prisma.user.update({ where: { id }, data: { suspendedAt: null } });
+    await this.audit(req, 'user.unsuspend', 'User', id, { email: user.email });
+    return { id: updated.id, suspendedAt: null };
+  }
+
+  @Delete('users/:id')
+  async deleteUser(@Req() req: any, @Param('id') id: string) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException('User not found');
+    await this.prisma.$transaction([
+      this.prisma.deviceKey.deleteMany({ where: { userId: id } }),
+      this.prisma.subscription.deleteMany({ where: { userId: id } }),
+      this.prisma.invoice.deleteMany({ where: { userId: id } }),
+      this.prisma.passwordResetToken.deleteMany({ where: { userId: id } }),
+      this.prisma.couponRedemption.deleteMany({ where: { userId: id } }),
+      this.prisma.user.delete({ where: { id } }),
+    ]);
+    await this.audit(req, 'user.delete', 'User', id, { email: user.email });
+    return { ok: true };
+  }
+
+  @Get('users/:id/export')
+  async exportUser(@Req() req: any, @Param('id') id: string) {
+    const gdpr = await this.prisma.siteSetting.findUnique({ where: { key: 'gdprComplianceMode' } });
+    if (gdpr?.value !== true) {
+      throw new ForbiddenException({ code: 'FORBIDDEN', message: 'GDPR Compliance Mode is off. Enable it in Settings to export user data.' });
+    }
+    const user = await this.prisma.user.findUnique({ where: { id }, include: { subscriptions: true, invoices: true, deviceKeys: true, tickets: { include: { messages: true } } } });
+    if (!user) throw new NotFoundException('User not found');
+    await this.audit(req, 'user.export', 'User', id, { email: user.email });
+    const { passwordHash, ...safe }: any = user;
+    safe.deviceKeys = (user.deviceKeys as any[]).map((d: any) => {
+      const { privateKey, ...rest } = d;
+      return rest;
+    });
+    return { ...safe, exportedAt: new Date().toISOString() };
   }
 
   @Post('users/:id/grant-premium')
@@ -156,6 +238,19 @@ export class AdminController {
   invs() { return this.prisma.invoice.findMany({ orderBy: { createdAt: 'desc' }, include: { user: { select: { id: true, name: true, email: true } } }, take: 200 }); }
 
   // ---- Servers (manual CRUD; feed entries are overridden by a manual server with the same name/host) ----
+
+  @Post('invoices/:id/refund-request')
+  async refundRequest(@Req() req: any, @Param('id') id: string) {
+    const invoice = await this.prisma.invoice.findUnique({ where: { id } });
+    if (!invoice) throw new NotFoundException('Invoice not found');
+    if (invoice.status !== 'paid') {
+      throw new BadRequestException({ code: 'VALIDATION_ERROR', message: 'Only paid invoices can have a refund requested.' });
+    }
+    const updated = await this.prisma.invoice.update({ where: { id }, data: { refundRequestedAt: new Date() } });
+    await this.audit(req, 'invoice.refund-request', 'Invoice', id, { number: invoice.number });
+    return { id: updated.id, refundRequestedAt: updated.refundRequestedAt };
+  }
+
   @Get('servers')
   async servers() {
     const all = await this.vpn.allServers();

@@ -48,10 +48,32 @@ async function main() {
       trustedBy: mc.trustedBy || '',
     },
     faqs: seed.faqs || [],
+    gdprComplianceMode: false,
+    autoDataDeletion90d: false,
   };
   for (const [key, value] of Object.entries(settings)) {
-    await prisma.siteSetting.upsert({ where: { key }, create: { key, value }, update: { value } });
+    await prisma.siteSetting.upsert({ where: { key }, create: { key, value }, update: key === 'gdprComplianceMode' || key === 'autoDataDeletion90d' ? {} : { value } });
   }
+
+  // Role permissions: seed the documented defaults without overwriting
+  // any level an admin has already customised (update: {}).
+  const DEFAULT_PERMISSIONS: Record<string, Record<string, string>> = {
+    admin: { users: 'write', servers: 'write', payments: 'write', security: 'write', settings: 'write' },
+    support: { users: 'read', servers: 'read', payments: 'none', security: 'none', settings: 'none' },
+    finance: { users: 'read', servers: 'none', payments: 'write', security: 'none', settings: 'none' },
+    server_manager: { users: 'read', servers: 'write', payments: 'none', security: 'none', settings: 'none' },
+    analyst: { users: 'read', servers: 'read', payments: 'read', security: 'read', settings: 'read' },
+  };
+  for (const [role, modules] of Object.entries(DEFAULT_PERMISSIONS)) {
+    for (const [module, level] of Object.entries(modules)) {
+      await prisma.rolePermission.upsert({
+        where: { role_module: { role: role as any, module } },
+        update: {},
+        create: { role: role as any, module, level },
+      });
+    }
+  }
+  console.log('Seeded role permissions.');
   console.log('Seeded site settings. No fake servers, no fake users.');
 }
 

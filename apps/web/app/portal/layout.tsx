@@ -22,7 +22,7 @@ const GROUPS: { label: string; items: { label: string; href: string }[] }[] = [
       { label: "Subscription", href: "/portal/billing" },
       { label: "Billing & invoices", href: "/portal/billing" },
       { label: "Security settings", href: "/portal/devices" },
-      { label: "Support tickets", href: "/#support" },
+      { label: "Support", href: "/portal/support" },
     ],
   },
 ];
@@ -120,6 +120,7 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
           { label: "VPN servers", href: "/portal/servers" },
           { label: "Devices", href: "/portal/devices" },
           { label: "Billing", href: "/portal/billing" },
+            { label: "Support", href: "/portal/support" },
         ].map((item) => (
           <Link
             key={item.label}

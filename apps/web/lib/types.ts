@@ -211,3 +211,33 @@ export interface AdminSubscription extends Subscription {
   userName?: string;
   createdAt?: string;
 }
+
+export interface TicketMessage {
+  id: string;
+  ticketId: string;
+  sender: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface SupportTicket {
+  id: string;
+  userId?: string | null;
+  email: string;
+  subject: string;
+  status: string;
+  priority: string;
+  createdAt: string;
+  updatedAt: string;
+  messages: TicketMessage[];
+}
+
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  audience: string;
+  status: string;
+  createdAt: string;
+  sentAt?: string | null;
+}

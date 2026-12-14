@@ -331,6 +331,48 @@ export const api = {
     }),
   adminAuditLogs: () =>
     request<import("./types").AuditLog[]>("/admin/audit-logs", admin),
+  createUser: (body: { name: string; email: string; password: string; planId?: string; days?: number }) =>
+    request<import("./types").AdminCustomer>("/admin/users", { ...admin, method: "POST", body: JSON.stringify(body) }),
+  suspendUser: (id: string) =>
+    request<{ id: string; suspendedAt: string | null }>(`/admin/users/${id}/suspend`, { ...admin, method: "PATCH" }),
+  unsuspendUser: (id: string) =>
+    request<{ id: string; suspendedAt: string | null }>(`/admin/users/${id}/unsuspend`, { ...admin, method: "PATCH" }),
+  deleteUser: (id: string) =>
+    request<{ ok: boolean }>(`/admin/users/${id}`, { ...admin, method: "DELETE" }),
+  exportUser: (id: string) =>
+    request<Record<string, unknown>>(`/admin/users/${id}/export`, admin),
+  refundInvoice: (id: string) =>
+    request<{ id: string; refundRequestedAt: string }>(`/admin/invoices/${id}/refund-request`, { ...admin, method: "POST" }),
+  adminTickets: (status?: string) =>
+    request<import("./types").SupportTicket[]>(`/admin/tickets${status ? `?status=${status}` : ""}`, admin),
+  adminTicket: (id: string) =>
+    request<import("./types").SupportTicket>(`/admin/tickets/${id}`, admin),
+  replyTicket: (id: string, body: string) =>
+    request<import("./types").TicketMessage>(`/admin/tickets/${id}/messages`, { ...admin, method: "POST", body: JSON.stringify({ body }) }),
+  setTicketStatus: (id: string, status: string) =>
+    request<import("./types").SupportTicket>(`/admin/tickets/${id}/status`, { ...admin, method: "PATCH", body: JSON.stringify({ status }) }),
+  adminAnnouncements: () =>
+    request<import("./types").Announcement[]>("/admin/announcements", admin),
+  createAnnouncement: (body: { title: string; body: string; audience: string }) =>
+    request<import("./types").Announcement>("/admin/announcements", { ...admin, method: "POST", body: JSON.stringify(body) }),
+  deleteAnnouncement: (id: string) =>
+    request<{ ok: boolean }>(`/admin/announcements/${id}`, { ...admin, method: "DELETE" }),
+  adminApiKeys: () =>
+    request<import("./types").ApiKeyRecord[]>("/admin/api-keys", admin),
+  createApiKey: (name: string) =>
+    request<import("./types").ApiKeyRecord>("/admin/api-keys", { ...admin, method: "POST", body: JSON.stringify({ name }) }),
+  revokeApiKey: (id: string) =>
+    request<{ ok: boolean }>(`/admin/api-keys/${id}`, { ...admin, method: "DELETE" }),
+  cleanupAuditLogs: () =>
+    request<{ removed: number }>("/admin/security/cleanup-audit-logs", { ...admin, method: "POST" }),
+  adminRolePermissions: () =>
+    request<import("./types").RolePermissionMatrix>("/admin/role-permissions", admin),
+  setRolePermission: (role: string, module: string, level: string) =>
+    request<import("./types").RolePermissionEntry>("/admin/role-permissions", { ...admin, method: "PUT", body: JSON.stringify({ role, module, level }) }),
+  adminAdminUsers: () =>
+    request<import("./types").AdminUserRecord[]>("/admin/admin-users", admin),
+  createAdminUser: (body: { name: string; email: string; password: string; role: string }) =>
+    request<import("./types").AdminUserRecord>("/admin/admin-users", { ...admin, method: "POST", body: JSON.stringify(body) }),
 };
 
 export function formatMoney(cents: number): string {

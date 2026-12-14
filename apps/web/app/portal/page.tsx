@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { api, flagEmoji, formatDate } from "@/lib/api";
-import type { Invoice, PortalOverview, PortalServer } from "@/lib/types";
+import type { Invoice, PortalOverview, PortalServer, Announcement } from "@/lib/types";
 import {
   Card,
   ErrorBox,
@@ -24,6 +24,7 @@ export default function PortalOverviewPage() {
   const [overview, setOverview] = useState<PortalOverview | null>(null);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [servers, setServers] = useState<PortalServer[]>([]);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
 
@@ -39,6 +40,9 @@ export default function PortalOverviewPage() {
         setServers(srv);
       })
       .catch(() => setError("Could not load your account. Please try again."));
+  }, []);
+  useEffect(() => {
+    api.announcements().then(setAnnouncements).catch(() => setAnnouncements([]));
   }, []);
 
   const quick = useMemo(() => {
@@ -122,6 +126,26 @@ export default function PortalOverviewPage() {
           </div>
         </Card>
 
+
+      <Card className="p-5">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-lg font-semibold">Announcements</h2>
+          <Link href="/portal/support" className="ml-auto text-sm underline">Support</Link>
+        </div>
+        {announcements.length === 0 ? (
+          <p className="mt-2 text-sm text-muted">No announcements right now.</p>
+        ) : (
+          <div className="mt-3 space-y-3">
+            {announcements.map((a) => (
+              <div key={a.id} className="rounded-xl border border-line p-3">
+                <div className="font-medium">{a.title}</div>
+                <p className="mt-1 text-sm text-muted">{a.body}</p>
+                <p className="mt-1 text-xs text-muted">{new Date(a.sentAt ?? a.createdAt).toLocaleDateString()}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
         <Card>
           <h2 className="text-[17px] font-bold">Find your next location</h2>
           <p className="mt-1 text-muted">

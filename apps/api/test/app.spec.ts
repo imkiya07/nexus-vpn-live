@@ -96,7 +96,8 @@ describe('Biku API', () => {
       await request(app.getHttpServer()).post('/api/admin/plans').set('Authorization', `Bearer ${sup}`).send({ slug: 'x', name: 'X' }).expect(403);
       await request(app.getHttpServer()).post('/api/admin/coupons').set('Authorization', `Bearer ${sup}`).send({ code: 'Z', type: 'percent', value: 5 }).expect(403);
       await request(app.getHttpServer()).put('/api/admin/settings').set('Authorization', `Bearer ${sup}`).send({ brandName: 'Hax' }).expect(403);
-      await request(app.getHttpServer()).get('/api/admin/plans').set('Authorization', `Bearer ${sup}`).expect(200); // read ok
+      await request(app.getHttpServer()).get('/api/admin/plans').set('Authorization', `Bearer ${sup}`).expect(403); // payments: none for support
+    await request(app.getHttpServer()).get('/api/admin/users').set('Authorization', `Bearer ${sup}`).expect(200); // users: read ok
       const adm = adminToken('admin');
       await request(app.getHttpServer()).post('/api/admin/plans').set('Authorization', `Bearer ${adm}`).send({ slug: 'x', name: 'X', tier: 'premium' }).expect(201);
     });

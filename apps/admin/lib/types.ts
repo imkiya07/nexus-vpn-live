@@ -99,6 +99,7 @@ export interface Invoice {
   userEmail?: string;
   userName?: string;
   userId?: string;
+  refundRequestedAt?: string | null;
 }
 
 export interface DeviceKey {
@@ -153,7 +154,71 @@ export interface AdminCustomer {
   name: string;
   email: string;
   createdAt: string;
+  suspendedAt?: string | null;
   subscription?: Subscription | null;
+}
+
+export interface TicketMessage {
+  id: string;
+  ticketId: string;
+  sender: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface SupportTicket {
+  id: string;
+  userId?: string | null;
+  email: string;
+  subject: string;
+  status: string;
+  priority: string;
+  createdAt: string;
+  updatedAt: string;
+  messages: TicketMessage[];
+  messageCount?: number;
+  lastMessageAt?: string;
+  user?: { id: string; name: string; email: string } | null;
+}
+
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  audience: string;
+  status: string;
+  createdAt: string;
+  sentAt?: string | null;
+}
+
+export interface ApiKeyRecord {
+  id: string;
+  name: string;
+  keyPrefix: string;
+  lastUsedAt?: string | null;
+  revokedAt?: string | null;
+  createdAt: string;
+  key?: string;
+}
+
+export interface RolePermissionEntry {
+  role: string;
+  module: string;
+  level: string;
+}
+
+export interface RolePermissionMatrix {
+  roles: string[];
+  modules: string[];
+  permissions: RolePermissionEntry[];
+}
+
+export interface AdminUserRecord {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  createdAt: string;
 }
 
 export interface Coupon {

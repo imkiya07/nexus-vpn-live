@@ -15,10 +15,29 @@ import { BillingController } from './billing/billing.controller';
 import { WebhooksController } from './webhooks/webhooks.controller';
 import { WebhookProcessingService } from './webhooks/webhook-processing.service';
 import { AdminAuthController, AdminController } from './admin/admin.controller';
+import {
+  SupportController,
+  AnnouncementController,
+  AdminTicketsController,
+  AdminAnnouncementsController,
+  AdminApiKeysController,
+  AdminSecurityController,
+  AdminRolesController,
+  AdminUsersController,
+} from './support/support.controller';
 
 @Module({
   imports: [PrismaModule],
-  controllers: [AuthController, PublicController, PortalController, BillingController, WebhooksController, AdminAuthController, AdminController],
+  controllers: [AuthController, PublicController, PortalController, BillingController, WebhooksController, AdminAuthController,
+    AdminController,
+    SupportController,
+    AnnouncementController,
+    AdminTicketsController,
+    AdminAnnouncementsController,
+    AdminApiKeysController,
+    AdminSecurityController,
+    AdminRolesController,
+    AdminUsersController],
   providers: [PricingService, MailerService, VpnService, StripeService, AuthService, PortalService, WebhookProcessingService, WireGuardService],
   exports: [WebhookProcessingService, PricingService],
 })

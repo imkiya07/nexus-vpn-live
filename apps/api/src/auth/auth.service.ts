@@ -30,6 +30,12 @@ export class AuthService {
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
       throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' });
     }
+    if (user.suspendedAt) {
+      throw new UnauthorizedException({
+        code: 'ACCOUNT_SUSPENDED',
+        message: 'Your account is suspended. Contact support.',
+      });
+    }
     return { token: this.signCustomer(user), user: { id: user.id, name: user.name, email: user.email } };
   }
 
