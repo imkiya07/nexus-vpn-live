@@ -7,7 +7,8 @@ async function bootstrap() {
   // rawBody: true is required for Stripe webhook signature verification.
   const app = await NestFactory.create(AppModule, { rawBody: true });
   app.setGlobalPrefix('api');
-  app.enableCors({ origin: process.env.WEB_ORIGIN || 'http://localhost:3000', credentials: true });
+  const allowedOrigins = [process.env.WEB_ORIGIN || 'http://localhost:3000', ...(process.env.ADMIN_ORIGINS ? process.env.ADMIN_ORIGINS.split(',') : [])].map((o) => o.trim()).filter(Boolean);
+  app.enableCors({ origin: allowedOrigins, credentials: true });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   const port = Number(process.env.PORT || 4000);
   await app.listen(port);
