@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Wordmark } from "./ui";
-
 export function AuthShell({
   title,
   sub,
@@ -19,7 +18,7 @@ export function AuthShell({
             <Wordmark />
           </Link>
         </div>
-        <div className="rounded-[14px] bg-card p-6">
+        <div className="rounded-[18px] bg-card p-6 shadow-sm">
           <h1 className="text-[22px] font-bold">{title}</h1>
           {sub && <p className="mt-1 text-muted">{sub}</p>}
           <div className="mt-5">{children}</div>
