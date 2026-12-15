@@ -19,6 +19,7 @@
   --color-admin-text: #15803D;
   --color-admin-bg: #DCFCE7;
   --color-danger: #DC2626;
+  --color-line: #E2E8F0;
   --radius-card: 18px;
   --font-sans: var(--font-inter), ui-sans-system, system-ui, sans-serif;
 }
@@ -61,6 +62,13 @@ table thead th {
   font-weight: 600;
 }
 
+/* Any remaining cyan/teal brand gradient in the app becomes royal blue. */
+.bg-gradient-to-r,
+.bg-gradient-to-br {
+  background-image: linear-gradient(to right, #2563EB, #1D4ED8) !important;
+  color: #fff !important;
+}
+
 /* Dark content theme (sidebar stays navy #0B1220 in both themes). */
 [data-theme="dark"] {
   --color-page: #0F172A;
@@ -74,6 +82,7 @@ table thead th {
   --color-success-bg: #14532D;
   --color-warning-bg: #451A03;
   --color-admin-bg: #14532D;
+  --color-line: #334155;
 }
 
 [data-theme="dark"] .bg-card,
