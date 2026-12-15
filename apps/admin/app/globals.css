@@ -1,25 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-page: #07111F;
-  --color-hero: #0a1b31;
-  --color-card: #101E30;
-  --color-elevated: #112d50;
-  --color-badge: #12345c;
-  --color-secondary-btn: #1a3859;
-  --color-primary: #287bff;
-  --color-selected: #153d70;
-  --color-ink: #f4f8ff;
-  --color-muted: #91a6c1;
-  --color-cyan: #45c8f5;
-  --color-success: #31d6a0;
-  --color-success-bg: #0e3c3a;
-  --color-warning: #f8d77a;
-  --color-warning-bg: #4a3a16;
-  --color-admin-text: #b8adff;
-  --color-admin-bg: #352a72;
-  --color-danger: #ff7a7a;
-  --radius-card: 14px;
+  --color-page: #F6F8FB;
+  --color-hero: #FFFFFF;
+  --color-card: #FFFFFF;
+  --color-elevated: #F1F5F9;
+  --color-badge: #EFF6FF;
+  --color-secondary-btn: #E2E8F0;
+  --color-primary: #2563EB;
+  --color-selected: #2563EB;
+  --color-ink: #0F172A;
+  --color-muted: #64748B;
+  --color-cyan: #2563EB;
+  --color-success: #16A34A;
+  --color-success-bg: #DCFCE7;
+  --color-warning: #D97706;
+  --color-warning-bg: #FEF3C7;
+  --color-admin-text: #15803D;
+  --color-admin-bg: #DCFCE7;
+  --color-danger: #DC2626;
+  --radius-card: 18px;
   --font-sans: var(--font-inter), ui-sans-system, system-ui, sans-serif;
 }
 
@@ -31,7 +31,7 @@ body {
   background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 input,
@@ -39,8 +39,49 @@ select,
 textarea {
   outline: none;
 }
+
 input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--color-primary) !important;
+}
+
+/* AegisCore reference: white cards, subtle border + soft shadow, uppercase table headers. */
+.bg-card,
+.bg-elevated {
+  border: 1px solid #E5EAF1;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 10px 28px -18px rgba(15, 23, 42, 0.18);
+}
+
+table thead th {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #64748B;
+  font-weight: 600;
+}
+
+/* Dark content theme (sidebar stays navy #0B1220 in both themes). */
+[data-theme="dark"] {
+  --color-page: #0F172A;
+  --color-hero: #1E293B;
+  --color-card: #1E293B;
+  --color-elevated: #334155;
+  --color-badge: #1E3A8A;
+  --color-secondary-btn: #334155;
+  --color-ink: #F1F5F9;
+  --color-muted: #94A3B8;
+  --color-success-bg: #14532D;
+  --color-warning-bg: #451A03;
+  --color-admin-bg: #14532D;
+}
+
+[data-theme="dark"] .bg-card,
+[data-theme="dark"] .bg-elevated {
+  border-color: #334155;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] table thead th {
+  color: #94A3B8;
 }
