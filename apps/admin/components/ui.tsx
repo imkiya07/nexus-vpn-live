@@ -46,7 +46,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`${elevated ? "bg-elevated" : "bg-card"} rounded-[14px] p-5 ${className}`}
+      className={`${elevated ? "bg-elevated" : "bg-card"} rounded-[18px] p-5 shadow-sm ${className}`}
     >
       {children}
     </div>
@@ -68,18 +68,9 @@ export function PrimaryButton({
   type?: "button" | "submit";
   className?: string;
 }) {
-  const cls = `inline-flex h-10 items-center justify-center rounded-[14px] bg-primary px-4 text-[13px] font-bold text-ink transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 ${className}`;
-  if (href)
-    return (
-      <Link href={href} className={cls}>
-        {children}
-      </Link>
-    );
-  return (
-    <button type={type ?? "button"} onClick={onClick} disabled={disabled} className={cls}>
-      {children}
-    </button>
-  );
+  const cls = `inline-flex h-10 items-center justify-center rounded-full bg-primary px-4 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#1D4ED8] disabled:opacity-50 ${className}`;
+  if (href) return <Link href={href} className={cls}>{children}</Link>;
+  return <button onClick={onClick} disabled={disabled} type={type} className={cls}>{children}</button>;
 }
 
 export function SecondaryButton({
@@ -87,68 +78,60 @@ export function SecondaryButton({
   href,
   onClick,
   disabled,
+  type,
   className = "",
 }: {
   children: ReactNode;
   href?: string;
   onClick?: () => void;
   disabled?: boolean;
+  type?: "button" | "submit";
   className?: string;
 }) {
-  const cls = `inline-flex h-10 items-center justify-center rounded-[14px] bg-secondary-btn px-4 text-[13px] font-bold text-ink transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 ${className}`;
-  if (href)
-    return (
-      <Link href={href} className={cls}>
-        {children}
-      </Link>
-    );
-  return (
-    <button type="button" onClick={onClick} disabled={disabled} className={cls}>
-      {children}
-    </button>
-  );
+  const cls = `inline-flex h-10 items-center justify-center rounded-full border border-slate-300 bg-secondary-btn px-4 text-[13px] font-semibold text-ink transition hover:brightness-105 disabled:opacity-50 ${className}`;
+  if (href) return <Link href={href} className={cls}>{children}</Link>;
+  return <button onClick={onClick} disabled={disabled} type={type} className={cls}>{children}</button>;
 }
 
-export function Loading({ label = "Loading…" }: { label?: string }) {
+export function Loading({ text = "Loading…" }: { text?: string }) {
   return (
-    <div className="flex items-center gap-3 py-10 text-muted">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-secondary-btn border-t-primary" />
-      <span>{label}</span>
+    <div className="flex items-center gap-3 py-8 text-muted">
+      <span className="inline-block h-6 w-6 animate-spin rounded-full border-[3px] border-secondary-btn border-t-primary" />
+      <span className="text-sm">{text}</span>
     </div>
   );
 }
 
-export function EmptyState({
-  title,
-  text,
-}: {
-  title: string;
-  text?: string;
-}) {
+export function EmptyState({ title, body }: { title: string; body?: string }) {
   return (
-    <div className="rounded-[14px] bg-card p-8 text-center">
-      <p className="text-[15px] font-bold text-ink">{title}</p>
-      {text && <p className="mt-1 text-muted">{text}</p>}
+    <div className="rounded-[18px] border border-line bg-card p-6 text-center shadow-sm">
+      <p className="font-bold">{title}</p>
+      {body ? <p className="mt-1 text-sm text-muted">{body}</p> : null}
     </div>
   );
 }
 
-export function ErrorBox({ message }: { message: string }) {
+export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div className="rounded-[14px] bg-warning-bg px-4 py-3 text-warning">
-      {message}
+    <div className="rounded-[18px] border border-line bg-card p-4 shadow-sm">
+      <p className="font-bold">Something went wrong</p>
+      <p className="mt-1 text-sm text-muted">{message}</p>
+      {onRetry ? <div className="mt-3"><PrimaryButton onClick={onRetry}>Try again</PrimaryButton></div> : null}
     </div>
   );
 }
 
-export function StatusPillForSubscription(status: string | null | undefined) {
-  if (!status || status === "none") return <Pill tone="neutral">FREE PLAN</Pill>;
-  if (status === "active" || status === "trialing") return <Pill>PREMIUM ACTIVE</Pill>;
-  if (status === "past_due") return <Pill tone="warning">PAST DUE</Pill>;
-  return <Pill tone="neutral">{status.toUpperCase()}</Pill>;
+export function StatusPillForSubscription({ status }: { status: string }) {
+  const s = status.toLowerCase();
+  if (s === "active") return <Pill tone="success">Active</Pill>;
+  if (s === "canceled" || s === "cancelled") return <Pill tone="warning">Canceled</Pill>;
+  if (s === "expired") return <Pill tone="warning">Expired</Pill>;
+  if (s === "past_due") return <Pill tone="warning">Past due</Pill>;
+  if (s === "pending" || s === "pending_cancellation") return <Pill tone="warning">Pending</Pill>;
+  if (s === "paused") return <Pill tone="neutral">Paused</Pill>;
+  if (s === "trialing") return <Pill tone="badge">Trial</Pill>;
+  return <Pill tone="neutral">{status}</Pill>;
 }
 
-export const inputCls =
-  "h-10 w-full rounded-[14px] border border-secondary-btn bg-page px-3 text-[13px] text-ink placeholder:text-muted";
-export const labelCls =
-  "mb-1 block text-[11px] font-bold uppercase tracking-wide text-muted";
+export const inputCls = "w-full rounded-[12px] border border-secondary-btn bg-page px-3 py-2.5 text-sm text-ink placeholder:text-muted";
+export const labelCls = "mb-1 block text-[13px] font-semibold text-muted";
