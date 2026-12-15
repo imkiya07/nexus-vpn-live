@@ -93,11 +93,12 @@ export function SecondaryButton({
   return <button onClick={onClick} disabled={disabled} type={type} className={cls}>{children}</button>;
 }
 
-export function Loading({ text = "Loading…" }: { text?: string }) {
+export function Loading({ text, label }: { text?: string; label?: string }) {
+  const shown = text ?? label ?? "Loading…";
   return (
     <div className="flex items-center gap-3 py-8 text-muted">
       <span className="inline-block h-6 w-6 animate-spin rounded-full border-[3px] border-secondary-btn border-t-primary" />
-      <span className="text-sm">{text}</span>
+      <span className="text-sm">{shown}</span>
     </div>
   );
 }
